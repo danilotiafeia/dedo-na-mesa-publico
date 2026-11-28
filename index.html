@@ -586,14 +586,27 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 .lp-delta.down{color:#ff9b8f}
 .lp-delta.bump{animation:lpbump .22s ease-out}
 @keyframes lpbump{0%{transform:scale(1.35)}100%{transform:scale(1)}}
-.lp-hub{
-  position:absolute;left:50%;top:50%;z-index:2;width:3.5rem;height:3.5rem;margin:-1.75rem 0 0 -1.75rem;border-radius:50%;border:0;padding:0;
-  cursor:pointer;background:#17181c;display:grid;place-items:center;transition:transform .12s;
-  box-shadow:0 0 0 6px #17181c,0 0 0 7.5px rgba(240,246,246,.18),0 10px 24px rgba(0,0,0,.6)
+.lp-hubs{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%);display:flex;align-items:center;gap:15px}
+.lp-hubs.vert{flex-direction:column}
+.lp-hub,.lp-turn{
+  position:relative;flex:none;border-radius:50%;border:0;padding:0;cursor:pointer;background:#17181c;display:grid;place-items:center;
+  transition:transform .12s;-webkit-tap-highlight-color:transparent
 }
+.lp-hub{width:3.5rem;height:3.5rem;box-shadow:0 0 0 6px #17181c,0 0 0 7.5px rgba(240,246,246,.18),0 10px 24px rgba(0,0,0,.6)}
 .lp-hub .logo{width:82%;height:82%;border-radius:32%}
-.lp-hub.small{width:2.7rem;height:2.7rem;margin:-1.35rem 0 0 -1.35rem;box-shadow:0 0 0 4px #17181c,0 0 0 5.5px rgba(240,246,246,.18),0 8px 18px rgba(0,0,0,.6)}
-.lp-hub:active{transform:scale(.93)}
+.lp-hubs.small .lp-hub{width:2.7rem;height:2.7rem;box-shadow:0 0 0 4px #17181c,0 0 0 5.5px rgba(240,246,246,.18),0 8px 18px rgba(0,0,0,.6)}
+.lp-turn{width:2.6rem;height:2.6rem;color:var(--ink);box-shadow:0 0 0 5px #17181c,0 0 0 6.5px rgba(240,246,246,.18),0 8px 18px rgba(0,0,0,.55)}
+.lp-turn svg{width:64%;height:64%}
+.lp-turn[aria-pressed="true"]{color:#ffb3a8;box-shadow:0 0 0 5px #17181c,0 0 0 6.5px rgba(209,31,29,.75),0 8px 18px rgba(0,0,0,.55)}
+.lp-hubs.small .lp-turn{width:2.15rem;height:2.15rem;box-shadow:0 0 0 4px #17181c,0 0 0 5.5px rgba(240,246,246,.18),0 8px 18px rgba(0,0,0,.55)}
+.lp-hubs.small .lp-turn[aria-pressed="true"]{box-shadow:0 0 0 4px #17181c,0 0 0 5.5px rgba(209,31,29,.75),0 8px 18px rgba(0,0,0,.55)}
+.lp-hub:active,.lp-turn:active{transform:scale(.92)}
+.lp-hub:focus-visible,.lp-turn:focus-visible{outline:3px solid var(--ink);outline-offset:9px}
+.lp-grid.flat .lp-turn{display:none}
+/* ao girar, os painéis entram com um giro curto */
+.lp-grid.spin .lp-card{animation:lpspin .4s cubic-bezier(.2,.8,.3,1)}
+@keyframes lpspin{from{transform:rotate(-14deg) scale(.88);opacity:.25}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){ .lp-grid.spin .lp-card{animation:none} }
 .lp-menu-back{position:fixed;inset:0;z-index:12;background:rgba(6,7,9,.72);display:grid;place-items:center;padding:1.25rem}
 .lp-menu{
   width:100%;max-width:22rem;background:var(--panel);border:1px solid var(--line);border-radius:1.25rem;padding:1.1rem;
@@ -1201,7 +1214,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const modeBtns = [...document.querySelectorAll('.controls .seg button')];
   const fontBtns = [...document.querySelectorAll('#font-seg button')];
 
-  const settings = { v: 2, mode: 'winner', winners: 1, teams: 2, seconds: 10, scale: 1, icon: 'aleatorio', timerSecs: 30, alarm: true, timerMode: 'hourglass', bombMin: 15, bombMax: 60, score: defaultScore(), dice: { faces: 6, players: [{ color: '#e8433a', qty: 1 }] }, lp: { players: 2, start: 20, facing: true, gauge: 'coracao', game: null } };
+  const settings = { v: 2, mode: 'winner', winners: 1, teams: 2, seconds: 10, scale: 1, icon: 'aleatorio', timerSecs: 30, alarm: true, timerMode: 'hourglass', bombMin: 15, bombMax: 60, score: defaultScore(), dice: { faces: 6, players: [{ color: '#e8433a', qty: 1 }] }, lp: { players: 2, start: 20, facing: true, turn: false, gauge: 'coracao', game: null } };
 
   let W = 0, H = 0, DPR = 1, felt = null, vignette = null;
   let phase = 'idle'; // idle | counting | result
@@ -1267,6 +1280,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       if (Number.isInteger(lp.players)) settings.lp.players = clamp(lp.players, ...LP_PLAYERS);
       if (Number.isInteger(lp.start) && lp.start >= 1 && lp.start <= LP_MAX) settings.lp.start = lp.start;
       if (typeof lp.facing === 'boolean') settings.lp.facing = lp.facing;
+      if (typeof lp.turn === 'boolean') settings.lp.turn = lp.turn;
       if (LP_GAUGES.some(gg => gg.id === lp.gauge)) settings.lp.gauge = lp.gauge;
       const g = lp.game;
       if (g && Array.isArray(g.lives) && g.lives.length >= LP_PLAYERS[0] && g.lives.length <= LP_PLAYERS[1] && g.lives.every(okLife) && Number.isInteger(g.start) && g.start >= 1 && g.start <= LP_MAX) {
@@ -2574,10 +2588,12 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   // Frente a frente: celular deitado, sempre metade à esquerda e metade à direita, cada lado virado para fora.
   // Em pé, 2 jogadores ficam um em cada ponta (o de cima virado) e 3 ou mais nos dois lados compridos.
   // A numeração segue o sentido horário a partir do canto de cima à esquerda.
+  // O botão Girar 90° troca o par de bordas: quem estava nas pontas passa para as laterais compridas e vice-versa,
+  // para o celular ficar entre os jogadores em pé ou deitado sem depender da rotação automática da tela.
   function lpArrangement(n) {
     if (!LP().facing) return { mode: 'flat', key: 'flat' + n };
     const land = window.innerWidth > window.innerHeight * 1.1;
-    const lr = land || n >= 3;
+    const lr = (land || n >= 3) !== LP().turn;
     const A = Math.ceil(n / 2), R = n - A, idx = [...Array(n).keys()];
     let a, b;
     if (lr) { a = [0, ...idx.slice(R + 1).reverse()]; b = idx.slice(1, R + 1); } // esquerda e direita, de cima para baixo
@@ -2608,38 +2624,55 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       // painel alto e estreito: + em cima e − embaixo, para o número ter espaço
       c.classList.toggle('tall', h > w * 1.15);
     });
-    const hub = grid.querySelector('.lp-hub');
-    if (!hub) return;
-    // o botão central fica no meio; se cobrir algum − ou + (ou a barra de vida), vai para o vão livre mais perto
-    // do meio e, se nenhum couber, fica um pouco menor
+    const wrap = grid.querySelector('.lp-hubs');
+    if (!wrap) return;
+    // Os botões do meio (logo e Girar 90°) ficam no vão entre os dois lados. Se cobrirem algum −, + ou barra de vida,
+    // andam ao longo do vão até um espaço livre; depois tentam a outra arrumação (em pé ou deitados) e, por fim,
+    // ficam um pouco menores.
     const near = (a, b, pad) => a.right > b.left - pad && a.left < b.right + pad && a.bottom > b.top - pad && a.top < b.bottom + pad;
-    const pms = [...grid.querySelectorAll('.pm, .g-bar')].map(pm => pm.getBoundingClientRect());
-    const gr = grid.getBoundingClientRect(), mid = gr.height / 2;
-    const fits = (y, pad) => { hub.style.top = y + 'px'; const hr = hub.getBoundingClientRect(); return !pms.some(r => near(r, hr, pad)); };
+    const obst = [...grid.querySelectorAll('.pm, .g-bar')].map(el => el.getBoundingClientRect());
+    const gr = grid.getBoundingClientRect(), flat = grid.classList.contains('flat');
+    const alongX = grid.classList.contains('tb'); // em cima/embaixo: o vão é horizontal
+    const span = alongX ? gr.width : gr.height, mid = span / 2;
+    const place = pos => {
+      wrap.style.left = alongX && pos != null ? pos + 'px' : '';
+      wrap.style.top = !alongX && pos != null ? pos + 'px' : '';
+    };
+    const fits = (pos, pad) => {
+      place(pos);
+      const r = wrap.getBoundingClientRect();
+      if (r.left < gr.left || r.right > gr.right || r.top < gr.top || r.bottom > gr.bottom) return false;
+      return !obst.some(o => near(o, r, pad));
+    };
+    const orients = flat ? [false] : alongX ? [false, true] : [true, false]; // true = um botão em cima do outro
     let placed = false;
-    for (const small of [false, true]) {
-      hub.classList.toggle('small', small);
-      const pad = small ? 5 : 7;
-      if (fits(mid, pad)) { placed = true; break; }
-      // faixas de altura ocupadas pelos botões que ficam na mesma linha vertical do botão central
-      const hr = hub.getBoundingClientRect();
-      const busy = pms.filter(r => r.right > hr.left - pad && r.left < hr.right + pad)
-        .map(r => [r.top - gr.top - pad, r.bottom - gr.top + pad]).sort((a, b) => a[0] - b[0]);
-      const gaps = [];
-      let at = 0;
-      for (const [a, b] of busy) { if (a > at) gaps.push((at + a) / 2); at = Math.max(at, b); }
-      if (at < gr.height) gaps.push((at + gr.height) / 2);
-      gaps.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
-      for (const y of gaps) if (fits(y, pad)) { placed = true; break; }
-      if (placed) break;
+    search: for (const small of [false, true]) {
+      for (const vert of orients) {
+        wrap.classList.toggle('small', small);
+        wrap.classList.toggle('vert', vert);
+        const pad = small ? 5 : 7;
+        if (fits(mid, pad)) { placed = true; break search; }
+        // trechos do vão ocupados pelo que cruza a faixa dos botões
+        const r = wrap.getBoundingClientRect();
+        const busy = obst
+          .filter(o => alongX ? o.bottom > r.top - pad && o.top < r.bottom + pad : o.right > r.left - pad && o.left < r.right + pad)
+          .map(o => alongX ? [o.left - gr.left - pad, o.right - gr.left + pad] : [o.top - gr.top - pad, o.bottom - gr.top + pad])
+          .sort((a, b) => a[0] - b[0]);
+        const gaps = [];
+        let at = 0;
+        for (const [a, b] of busy) { if (a > at) gaps.push((at + a) / 2); at = Math.max(at, b); }
+        if (at < span) gaps.push((at + span) / 2);
+        gaps.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
+        for (const pos of gaps) if (fits(pos, pad)) { placed = true; break search; }
+      }
     }
-    if (!placed) { hub.classList.remove('small'); hub.style.top = ''; }
-    // a etiqueta do jogador fica na borda do lado dele; se encostar no botão central, passa para o outro canto
-    const hr = hub.getBoundingClientRect(), pad = 10;
+    if (!placed) { wrap.classList.remove('small'); wrap.classList.toggle('vert', !flat && !alongX); place(null); }
+    // a etiqueta do jogador fica na borda do lado dele; se encostar nos botões do meio, passa para o outro canto
+    const btns = [...wrap.children].map(el => el.getBoundingClientRect()).filter(r => r.width > 0), pad = 10;
     cards.forEach(c => {
       c.classList.remove('who-alt');
       const r = c.querySelector('.lp-who').getBoundingClientRect();
-      c.classList.toggle('who-alt', r.right > hr.left - pad && r.left < hr.right + pad && r.bottom > hr.top - pad && r.top < hr.bottom + pad);
+      c.classList.toggle('who-alt', btns.some(b => near(r, b, pad)));
     });
   }
 
@@ -2710,7 +2743,10 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     $('lp-info').textContent = `${plural(n, 'jogador', 'jogadores')} · ${g.start} de vida`;
     grid.className = 'lp-grid ' + arr.mode;
     grid.style.gridTemplateColumns = grid.style.gridTemplateRows = '';
-    const hub = '<button type="button" class="lp-hub" aria-label="Menu do LP" aria-haspopup="dialog"><span class="logo" aria-hidden="true"></span></button>';
+    const hub = `<div class="lp-hubs">
+      <button type="button" class="lp-hub" aria-label="Menu do LP" aria-haspopup="dialog"><span class="logo" aria-hidden="true"></span></button>
+      <button type="button" class="lp-turn" aria-label="Girar os painéis 90°" aria-pressed="${LP().turn}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.6" y="6.4" width="6.8" height="11.2" rx="1.6" transform="rotate(-45 12 12)"/><path d="M3.6 10.2A8.6 8.6 0 0 1 10.4 3.5"/><path d="M8 2.6l2.4.9-.8 2.4"/><path d="M20.4 13.8a8.6 8.6 0 0 1-6.8 6.7"/><path d="M16 21.4l-2.4-.9.8-2.4"/></svg></button>
+    </div>`;
     const kind = LP().gauge;
     grid.innerHTML = (arr.mode === 'flat'
       ? g.lives.map((v, i) => lpCardHtml(i, v, 0, kind)).join('')
@@ -2757,10 +2793,23 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   }
   $('lp-grid').addEventListener('click', e => {
     if (e.target.closest('.lp-hub')) { lpMenuOpen(); return; }
+    if (e.target.closest('.lp-turn')) { lpTurn(); return; }
     const b = e.target.closest('.lp-btn');
     if (!b) return;
     lpChange(Number(b.closest('.lp-card').dataset.i), Number(b.dataset.d));
   });
+
+  // Girar 90°: troca as bordas onde ficam os jogadores e redesenha a mesa com um giro curto
+  function lpTurn() {
+    LP().turn = !LP().turn;
+    save();
+    renderLpBoard();
+    const grid = $('lp-grid');
+    grid.classList.add('spin');
+    setTimeout(() => grid.classList.remove('spin'), 450);
+    const t = grid.querySelector('.lp-turn');
+    if (t) t.focus({ preventScroll: true });
+  }
 
   // menu do botão central: posição dos painéis, Ajustar e Reiniciar
   const lpMenu = $('lp-menu');
