@@ -2593,6 +2593,13 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   function lpArrangement(n) {
     if (!LP().facing) return { mode: 'flat', key: 'flat' + n };
     const land = window.innerWidth > window.innerHeight * 1.1;
+    // 2 jogadores: a tela se divide em duas metades quase quadradas, cada uma virada para o seu jogador.
+    // Normal: jogadores nas pontas do celular. Girado: jogadores nas laterais compridas.
+    if (n === 2) {
+      const mode = land ? 'lr' : 'tb';
+      const rots = LP().turn ? (land ? [180, 0] : [90, -90]) : (land ? [90, -90] : [180, 0]);
+      return { mode, key: mode + n + (LP().turn ? 't' : ''), sides: [{ list: [0], rot: rots[0] }, { list: [1], rot: rots[1] }] };
+    }
     const lr = (land || n >= 3) !== LP().turn;
     const A = Math.ceil(n / 2), R = n - A, idx = [...Array(n).keys()];
     let a, b;
