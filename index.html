@@ -247,11 +247,21 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 .aq-b{opacity:.6}
 #screen-clock.is-flowing .aq-b{animation:aqb 2.4s ease-in infinite}
 @keyframes aqb{0%{transform:translateY(0);opacity:0}15%{opacity:.95}100%{transform:translateY(-30px);opacity:0}}
-.chips.hg-skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
-.hg-skins .chip{min-width:0;padding:.55rem .2rem .5rem;font-size:.85rem;gap:.3rem}
-.hg-skins .chip svg{width:3.6rem;height:3.6rem}
+#screen-clock.is-flowing .mp-fall{animation:mpfall .9s ease-in infinite}
+@keyframes mpfall{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+#screen-clock.is-flowing .rt-fall{animation:rtfall .6s steps(6,end) infinite}
+@keyframes rtfall{from{transform:translateY(0)}to{transform:translateY(24px)}}
+.dn-rays{transform-origin:0 0}
+#screen-clock.is-flowing .dn-rays{animation:dnrays 9s linear infinite}
+@keyframes dnrays{to{transform:rotate(360deg)}}
+#screen-clock.is-flowing .dn-drift{animation:dndrift 7s ease-in-out infinite alternate}
+@keyframes dndrift{to{transform:translateX(9px)}}
+.chips.hg-skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
+.hg-skins .chip{min-width:0;padding:.5rem .1rem .45rem;font-size:.78rem;gap:.25rem;line-height:1.1;text-align:center}
+.hg-skins .chip svg{width:3.1rem;height:3.1rem}
 @media (prefers-reduced-motion: reduce){
-  #screen-clock .gx-tw,#screen-clock.is-flowing .nx-dash,#screen-clock.is-flowing .gx-dots,#screen-clock.is-flowing .aq-w1,#screen-clock.is-flowing .aq-w2,#screen-clock.is-flowing .aq-b{animation:none}
+  #screen-clock .gx-tw,#screen-clock.is-flowing .nx-dash,#screen-clock.is-flowing .gx-dots,#screen-clock.is-flowing .aq-w1,#screen-clock.is-flowing .aq-w2,#screen-clock.is-flowing .aq-b,
+  #screen-clock.is-flowing .mp-fall,#screen-clock.is-flowing .rt-fall,#screen-clock.is-flowing .dn-rays,#screen-clock.is-flowing .dn-drift{animation:none}
 }
 #screen-clock.is-ringing .clock-flash{animation:ringbg .5s steps(1,end) infinite}
 @keyframes ringbg{0%{opacity:.92}50%{opacity:0}100%{opacity:0}}
@@ -1019,7 +1029,11 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const BOMB_LIMIT = 3600; // segundos
   const LP_PRESETS = [10, 20, 25, 30, 40], LP_PLAYERS = [2, 6], LP_MIN = -999, LP_MAX = 9999;
   const LP_GAUGES = [{ id: 'coracao', name: 'Coração' }, { id: 'pocao', name: 'Poção' }, { id: 'barra', name: 'Barra' }, { id: 'bateria', name: 'Bateria' }, { id: 'vela', name: 'Vela' }];
-  const HG_SKINS = [{ id: 'classica', name: 'Clássica' }, { id: 'madeira', name: 'Madeira' }, { id: 'neon', name: 'Neon' }, { id: 'galaxia', name: 'Galáxia' }, { id: 'agua', name: 'Água' }, { id: 'pizza', name: 'Pizza' }];
+  const HG_SKINS = [
+    { id: 'classica', name: 'Clássica' }, { id: 'madeira', name: 'Madeira' }, { id: 'neon', name: 'Neon' }, { id: 'galaxia', name: 'Galáxia' },
+    { id: 'retro', name: 'Retrô' }, { id: 'meeples', name: 'Meeples' }, { id: 'poquer', name: 'Pôquer' }, { id: 'dianoite', name: 'Dia e noite' },
+    { id: 'agua', name: 'Água' }, { id: 'chope', name: 'Chope' }, { id: 'pizza', name: 'Pizza' }
+  ];
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MEEPLE_D = document.getElementById('meeple').getAttribute('d');
 
@@ -1921,6 +1935,68 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   // onda de água que se repete a cada "len" unidades, preenchida até o fundo
   const waveD = (amp, len) => { let d = 'M-60 0'; for (let x = -60; x < 160; x += len) d += ` q${len / 4} ${-amp} ${len / 2} 0 t${len / 2} 0`; return d + ' V120 H-60 Z'; };
   const AQ_GLASS = 'M23 10 H77 L70.5 87 C70.2 90.5 68.5 92 65 92 H35 C31.5 92 29.8 90.5 29.5 87 Z';
+  const hgAll = (root, cls) => { const c = root._hg || (root._hg = {}); return c['*' + cls] || (c['*' + cls] = [...root.querySelectorAll('.' + cls)]); };
+  const hgOnce = (root, key, v) => { const c = root._hg || (root._hg = {}); if (c[key] === v) return false; c[key] = v; return true; };
+  // visuais de peças (meeples, pixels, fichas): k peças já passaram de cima (ou da esquerda) para baixo (ou para a direita)
+  function piecesSet(root, p, gone, come, n) {
+    const k = Math.round(p * n);
+    if (!hgOnce(root, 'k', k)) return;
+    hgAll(root, gone).forEach((el, i) => el.setAttribute('visibility', i < k ? 'hidden' : 'visible'));
+    hgAll(root, come).forEach((el, i) => el.setAttribute('visibility', i < k ? 'visible' : 'hidden'));
+  }
+
+  // Meeples: 13 em cima, 13 embaixo; a ordem da lista é a ordem em que saem (em cima) e chegam (embaixo)
+  const MP_COLORS = ['#e8433a', '#3c83db', '#3fae5a', '#f5c330', '#8e5bd8', '#f08a24'];
+  const mpRow = (y, xs) => xs.map(x => [x, y]);
+  const MP_TOP = [...mpRow(25.5, [35.6, 64.4, 42.8, 57.2, 50]), ...mpRow(32, [39.2, 60.8, 46.4, 53.6]), ...mpRow(38.5, [43.2, 56.8, 50]), ...mpRow(44.2, [50])];
+  const MP_BOT = [...mpRow(74.5, [50, 42.8, 57.2, 35.6, 64.4]), ...mpRow(68, [46.4, 53.6, 39.2, 60.8]), ...mpRow(61.5, [50, 43.2, 56.8]), ...mpRow(55.8, [50])];
+  const meepleAt = (x, y, s, fill, cls = '') => `<path${cls ? ` class="${cls}"` : ''} d="${MEEPLE_D}" fill="${fill}" stroke="#14100a" stroke-width="7" stroke-linejoin="round" transform="translate(${(x - 50 * s).toFixed(2)} ${(y - 51 * s).toFixed(2)}) scale(${s})"/>`;
+
+  // Retrô: grade de 25×25 pixels de 4 unidades; meia-largura do vidro em cada linha (centro na coluna 12)
+  const RT_HW = { 4: 7, 5: 7, 6: 6, 7: 5, 8: 4, 9: 3, 10: 2, 11: 1, 12: 0, 13: 1, 14: 2, 15: 3, 16: 4, 17: 5, 18: 6, 19: 7, 20: 7 };
+  const RT_TOP = [], RT_BOT = [];
+  for (let r = 5; r <= 11; r++) {
+    const row = [];
+    for (let c = 12 - RT_HW[r]; c <= 12 + RT_HW[r]; c++) row.push([c, r]);
+    row.sort((a, b) => Math.abs(b[0] - 12) - Math.abs(a[0] - 12));
+    RT_TOP.push(...row);
+  }
+  for (let r = 20; RT_BOT.length < RT_TOP.length; r--) {
+    const row = [];
+    for (let c = 12 - RT_HW[r]; c <= 12 + RT_HW[r]; c++) row.push([c, r]);
+    row.sort((a, b) => Math.abs(a[0] - 12) - Math.abs(b[0] - 12));
+    RT_BOT.push(...row.slice(0, RT_TOP.length - RT_BOT.length));
+  }
+  const px = (c, r, fill, cls = '') => `<rect${cls ? ` class="${cls}"` : ''} x="${c * 4}" y="${r * 4}" width="4" height="4" fill="${fill}"/>`;
+  const rtSand = (c, r) => (c + r) % 2 ? '#f8c030' : '#eea62a';
+
+  // Pôquer: duas pilhas de fichas vistas de lado
+  const PK_N = 12, PK_T = 4, PK_RX = 15, PK_RY = 4.2, PK_BASE = 84;
+  const PK_COLORS = [['#c62f2a', '#8f1f1b'], ['#2f63c9', '#1f4390'], ['#2e8f4e', '#1d6236'], ['#2a2a2e', '#121215']];
+  function pkChip(cx, i, cls) {
+    const y = PK_BASE - i * PK_T, [c, d] = PK_COLORS[i % PK_COLORS.length];
+    const spots = [-11, -4, 4, 11].map(dx => {
+      const e = PK_RY * Math.sqrt(1 - (dx / PK_RX) ** 2);
+      return `<rect x="${cx + dx - 1.3}" y="${(y - PK_T + e + .6).toFixed(2)}" width="2.6" height="${PK_T - 1.2}" fill="#f0f6f6"/>`;
+    }).join('');
+    return `<g class="${cls}"><path d="M${cx - PK_RX} ${y - PK_T} V${y} A${PK_RX} ${PK_RY} 0 0 0 ${cx + PK_RX} ${y} V${y - PK_T} Z" fill="${d}"/>${spots}
+      <ellipse cx="${cx}" cy="${y - PK_T}" rx="${PK_RX}" ry="${PK_RY}" fill="${c}"/>
+      <ellipse cx="${cx}" cy="${y - PK_T}" rx="${PK_RX - 3.2}" ry="${PK_RY - .9}" fill="none" stroke="#f0f6f6" stroke-width=".8" stroke-dasharray="2.2 1.6"/></g>`;
+  }
+
+  // Chope: caneca com alça
+  const BEER_OUT = 'M22 12 H62 V84 C62 89 59 92 54 92 H30 C25 92 22 89 22 84 Z';
+  const BEER_IN = 'M25.5 14.5 H58.5 V82 C58.5 85.5 56.5 87.5 53 87.5 H31 C27.5 87.5 25.5 85.5 25.5 82 Z';
+
+  // Dia e noite: cor do céu ao longo do tempo (amanhecer, dia, pôr do sol, noite)
+  const DN_SKY = [[0, [242, 166, 90]], [.15, [74, 163, 224]], [.62, [74, 163, 224]], [.8, [240, 138, 36]], [.92, [91, 58, 138]], [1, [20, 26, 58]]];
+  function dnSky(p) {
+    for (let i = 1; i < DN_SKY.length; i++) {
+      const [b, cb] = DN_SKY[i], [a, ca] = DN_SKY[i - 1];
+      if (p <= b) { const t = (p - a) / (b - a); return `rgb(${ca.map((v, j) => Math.round(v + (cb[j] - v) * t)).join(',')})`; }
+    }
+    return 'rgb(20,26,58)';
+  }
 
   const HG_ART = {
     classica: {
@@ -1993,6 +2069,98 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
           <path d="M66 16 L64.5 34" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".25"/>`;
       }
     },
+    meeples: {
+      op: .36, flash: '#f08a24', prev: .4,
+      set: (root, p) => piecesSet(root, p, 'mp-t', 'mp-b', MP_TOP.length),
+      svg: k => `<path d="${HG_GLASS}" fill="rgba(240,246,246,.05)"/>
+        ${MP_TOP.map(([x, y], i) => meepleAt(x, y, .08, MP_COLORS[i % 6], 'mp-t')).join('')}
+        ${MP_BOT.map(([x, y], i) => meepleAt(x, y, .08, MP_COLORS[(i + 3) % 6], 'mp-b')).join('')}
+        <g class="hg-stream"><g class="mp-fall">${meepleAt(50, 50, .06, '#f0f6f6')}</g></g>
+        <path d="${HG_GLASS}" fill="none" stroke="#f0f6f6" stroke-width="1.4" stroke-linejoin="round"/>
+        ${[10, 82].map(y => `<rect x="18" y="${y}" width="64" height="8" rx="2.5" fill="#d11f1d"/>${meepleAt(50, y + 4, .052, '#f0f6f6')}`).join('')}`
+    },
+    retro: {
+      op: .42, flash: '#3c6fd8', prev: .4,
+      set: (root, p) => piecesSet(root, p, 'rt-t', 'rt-b', RT_TOP.length),
+      svg: k => {
+        let walls = '';
+        for (let r = 4; r <= 20; r++) { const w = RT_HW[r] + 1; walls += px(12 - w, r, '#f0f6f6') + px(12 + w, r, '#f0f6f6'); }
+        let caps = '';
+        for (let c = 3; c <= 21; c++) caps += px(c, 2, c === 3 || c === 21 ? '#3c6fd8' : '#7fb0ff') + px(c, 3, '#3c6fd8') + px(c, 21, '#3c6fd8') + px(c, 22, '#24479c');
+        return `<g shape-rendering="crispEdges">
+          ${RT_TOP.map(([c, r]) => px(c, r, rtSand(c, r), 'rt-t')).join('')}
+          ${RT_BOT.map(([c, r]) => px(c, r, rtSand(c, r), 'rt-b')).join('')}
+          <g class="hg-stream">${px(12, 12, '#f8c030', 'rt-fall')}<rect class="rt-fall" x="48" y="48" width="4" height="4" fill="#eea62a" style="animation-delay:-.3s"/></g>
+          ${walls}${caps}${px(6, 5, '#ffffff')}${px(7, 6, '#ffffff')}${px(6, 19, '#ffffff')}
+        </g>`;
+      }
+    },
+    poquer: {
+      op: .38, flash: '#1d8a4a', prev: .4,
+      set: (root, p) => {
+        const k = Math.round(p * PK_N);
+        if (!hgOnce(root, 'k', k)) return;
+        hgAll(root, 'pk-l').forEach((el, i) => el.setAttribute('visibility', i >= PK_N - k ? 'hidden' : 'visible'));
+        hgAll(root, 'pk-r').forEach((el, i) => el.setAttribute('visibility', i < k ? 'visible' : 'hidden'));
+      },
+      svg: k => `<ellipse cx="50" cy="${PK_BASE + 3}" rx="48" ry="10" fill="#1d6b3c" stroke="#0f4224" stroke-width="1"/>
+        <ellipse cx="50" cy="${PK_BASE + 3}" rx="44" ry="8" fill="none" stroke="#f5c330" stroke-width=".6" opacity=".5"/>
+        ${Array.from({ length: PK_N }, (_, i) => pkChip(31, i, 'pk-l')).join('')}
+        ${Array.from({ length: PK_N }, (_, i) => pkChip(69, i, 'pk-r')).join('')}`
+    },
+    dianoite: {
+      op: .4, flash: '#3a3f9a', prev: .78,
+      set: (root, p) => {
+        const a = p * Math.PI * 1.14, x = 50 - 36 * Math.cos(a), y = 70 - 42 * Math.sin(a);
+        const dusk = clamp((p - .66) / .3), night = clamp((p - .84) / .16);
+        hgEl(root, 'dn-sky').setAttribute('fill', dnSky(p));
+        hgEl(root, 'dn-sun').setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+        hgEl(root, 'dn-core').setAttribute('fill', p > .72 ? '#ff9a3a' : '#ffd84a');
+        hgEl(root, 'dn-night').setAttribute('opacity', night.toFixed(3));
+        hgEl(root, 'dn-dark').setAttribute('opacity', (dusk * .6).toFixed(3));
+        hgEl(root, 'dn-clouds').setAttribute('opacity', (1 - dusk * .8).toFixed(3));
+      },
+      svg: k => {
+        const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-6" cy="1" r="4.5"/><circle cx="0" cy="-2" r="6"/><circle cx="6.5" cy="1" r="4.5"/><rect x="-10" y="1" width="20" height="4.5" rx="2.2"/></g>`;
+        const nightStars = [[24, 22, 1.6], [70, 18, 2], [80, 34, 1.4], [58, 28, 1.2], [18, 44, 1.2], [44, 14, 1.4], [86, 50, 1.2]];
+        const hillA = 'M3 74 C20 62 36 64 50 72 C62 66 80 60 97 70 V100 H3 Z', hillB = 'M0 82 C18 72 34 74 48 80 C64 74 82 72 100 80 V100 H0 Z';
+        return `<defs><clipPath id="${k}c"><circle cx="50" cy="50" r="45"/></clipPath>
+            <mask id="${k}m"><rect x="0" y="0" width="100" height="100" fill="#fff"/><circle cx="35.6" cy="27.4" r="5.6" fill="#000"/></mask></defs>
+          <g clip-path="url(#${k}c)">
+            <rect class="dn-sky" x="0" y="0" width="100" height="100" fill="rgb(242,166,90)"/>
+            <g class="dn-night" opacity="0">${nightStars.map(([x, y, r], i) => `<path class="gx-tw" style="animation-delay:-${(i * .61) % 2.2}s" d="${starD(x, y, r)}" fill="#ffffff"/>`).join('')}
+              <circle cx="32" cy="30" r="6.4" fill="#f6f0cf" mask="url(#${k}m)"/></g>
+            <g class="dn-sun" transform="translate(14 70)"><g class="dn-rays">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const t = i * Math.PI / 4, c = Math.cos(t), s2 = Math.sin(t); return `<line x1="${(8.6 * c).toFixed(2)}" y1="${(8.6 * s2).toFixed(2)}" x2="${(12 * c).toFixed(2)}" y2="${(12 * s2).toFixed(2)}" stroke="#ffd84a" stroke-width="1.7" stroke-linecap="round"/>`; }).join('')}</g>
+              <circle class="dn-core" r="6.6" fill="#ffd84a"/></g>
+            <g class="dn-clouds" fill="#ffffff"><g class="dn-drift">${cloud(28, 42, .9)}${cloud(68, 30, 1.1)}</g></g>
+            <path d="${hillA}" fill="#4a9a52"/><path d="${hillB}" fill="#2e6b3a"/>
+            <g class="dn-dark" fill="#0a0f25" opacity="0"><path d="${hillA}"/><path d="${hillB}"/></g>
+          </g>
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#f0f6f6" stroke-width="1.4"/>`;
+      }
+    },
+    chope: {
+      op: .36, flash: '#f0a020',
+      set: (root, p) => hgEl(root, 'br-lvl').setAttribute('transform', `translate(0 ${22 + p * 76})`),
+      svg: k => {
+        const foam = [[26, -1.5, 3.4], [31, -3, 3.8], [36.5, -2, 3.4], [42, -3.4, 4], [48, -2, 3.6], [53.5, -3.2, 3.8], [58, -1.6, 3.4]];
+        const bub = [[30, 50, .7, 0], [34, 62, .6, .7], [40, 40, .8, 1.3], [46, 58, .6, .4], [52, 46, .7, 1.8], [56, 64, .6, 1], [37, 30, .5, 2.1], [50, 26, .6, .9]];
+        return `<defs><clipPath id="${k}g"><path d="${BEER_IN}"/></clipPath>
+            <linearGradient id="${k}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd25a"/><stop offset=".6" stop-color="#e0901c"/></linearGradient></defs>
+          <path d="M62 26 H70 C78 26 81 30 81 37 V61 C81 68 78 72 70 72 H62 Z M62 32 H69 C73 32 75 34 75 38 V60 C75 64 73 66 69 66 H62 Z" fill="rgba(230,240,242,.22)" fill-rule="evenodd" stroke="#e6f0f2" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="${BEER_OUT}" fill="rgba(220,240,255,.1)"/>
+          <g clip-path="url(#${k}g)"><g class="br-lvl" transform="translate(0 22)">
+            <rect x="20" y="0" width="45" height="120" fill="url(#${k}b)"/>
+            ${bub.map(([x, y, r, d]) => `<circle class="aq-b" cx="${x}" cy="${y}" r="${r}" fill="#fff3c4" style="animation-delay:-${d}s"/>`).join('')}
+            <rect x="20" y="-3" width="45" height="5" fill="#fff4dc"/>
+            ${foam.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff4dc"/>`).join('')}
+            <circle cx="34" cy="-1" r=".9" fill="#ecdcb4"/><circle cx="45" cy="-2.4" r=".7" fill="#ecdcb4"/><circle cx="54" cy="-.6" r=".8" fill="#ecdcb4"/>
+          </g></g>
+          ${[33, 42, 51].map(x => `<path d="M${x} 20 V82" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity=".2"/>`).join('')}
+          <path d="${BEER_OUT}" fill="none" stroke="#e6f0f2" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M25.5 87.5 H58.5" stroke="#e6f0f2" stroke-width=".8" opacity=".6"/>`;
+      }
+    },
     pizza: {
       op: .34, flash: '#e8433a',
       set: (root, p) => {
@@ -2030,7 +2198,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
   // escolha do visual: prévia de cada um com a areia já andando um pouco
   $('hg-skins').innerHTML = HG_SKINS.map(s => `<button type="button" class="chip" data-skin="${s.id}" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true">${HG_ART[s.id].svg('hgp-' + s.id + '-')}</svg><span>${s.name}</span></button>`).join('');
-  $('hg-skins').querySelectorAll('.chip').forEach(b => HG_ART[b.dataset.skin].set(b.querySelector('svg'), .35));
+  $('hg-skins').querySelectorAll('.chip').forEach(b => { const a = HG_ART[b.dataset.skin]; a.set(b.querySelector('svg'), a.prev ?? .35); });
   $('hg-skins').addEventListener('click', e => {
     const b = e.target.closest('.chip');
     if (!b) return;
