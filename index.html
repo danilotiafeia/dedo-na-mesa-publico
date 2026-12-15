@@ -229,8 +229,30 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
 /* Relógio da ampulheta */
 #screen-clock{display:grid;place-items:center;overflow:hidden;touch-action:none;padding:0}
-.clock-glass{position:absolute;left:0;right:0;top:5%;width:100%;height:90%;opacity:.17;pointer-events:none}
-.clock-flash{position:absolute;inset:0;background:var(--accent);opacity:0;pointer-events:none}
+.clock-art{position:absolute;left:0;right:0;top:5%;width:100%;height:90%;opacity:var(--hg-op,.17);pointer-events:none}
+.clock-flash{position:absolute;inset:0;background:var(--hg-flash,var(--accent));opacity:0;pointer-events:none}
+/* Visuais da ampulheta: o filete de areia e as animações só correm com o relógio andando */
+.hg-stream{opacity:0;transition:opacity .2s}
+#screen-clock.is-flowing .hg-stream,.hg-skins .hg-stream{opacity:.9}
+#screen-clock.is-flowing .nx-dash{animation:hgdash .35s linear infinite}
+@keyframes hgdash{to{stroke-dashoffset:-4.5}}
+#screen-clock.is-flowing .gx-dots{animation:hgdots .45s linear infinite}
+@keyframes hgdots{to{stroke-dashoffset:-3.2}}
+#screen-clock .gx-tw{transform-box:fill-box;transform-origin:center;animation:gxtw 2.2s ease-in-out infinite}
+@keyframes gxtw{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+#screen-clock.is-flowing .aq-w1{animation:aqw 2.2s linear infinite}
+#screen-clock.is-flowing .aq-w2{animation:aqw2 3.1s linear infinite}
+@keyframes aqw{to{transform:translateX(-26px)}}
+@keyframes aqw2{from{transform:translateX(-22px)}to{transform:translateX(0)}}
+.aq-b{opacity:.6}
+#screen-clock.is-flowing .aq-b{animation:aqb 2.4s ease-in infinite}
+@keyframes aqb{0%{transform:translateY(0);opacity:0}15%{opacity:.95}100%{transform:translateY(-30px);opacity:0}}
+.chips.hg-skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.hg-skins .chip{min-width:0;padding:.55rem .2rem .5rem;font-size:.85rem;gap:.3rem}
+.hg-skins .chip svg{width:3.6rem;height:3.6rem}
+@media (prefers-reduced-motion: reduce){
+  #screen-clock .gx-tw,#screen-clock.is-flowing .nx-dash,#screen-clock.is-flowing .gx-dots,#screen-clock.is-flowing .aq-w1,#screen-clock.is-flowing .aq-w2,#screen-clock.is-flowing .aq-b{animation:none}
+}
 #screen-clock.is-ringing .clock-flash{animation:ringbg .5s steps(1,end) infinite}
 @keyframes ringbg{0%{opacity:.92}50%{opacity:0}100%{opacity:0}}
 .clock-top{
@@ -726,13 +748,17 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     <header class="screen-head">
       <span class="logo screen-logo" aria-hidden="true"></span>
       <h2 class="screen-title" id="timer-title">Ampulheta</h2>
-      <p class="screen-sub" id="timer-sub">Escolha o tempo do turno. Na tela seguinte, toque em qualquer lugar para começar.</p>
+      <p class="screen-sub" id="timer-sub">Escolha o visual e o tempo do turno. Na tela seguinte, toque em qualquer lugar para começar.</p>
     </header>
     <div class="pill-group seg" id="timer-mode" role="group" aria-label="Tipo de temporizador">
       <button type="button" data-tmode="hourglass" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/></svg>Ampulheta</button>
       <button type="button" data-tmode="bomb" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="14" r="7"/><path d="M15.5 9l2-2M17.5 7c1-2 2.5-3 4-2.5"/></svg>Bomba</button>
     </div>
     <div class="mode-panel" id="hourglass-panel">
+    <section>
+      <h3 class="label">Visual</h3>
+      <div class="chips hg-skins" id="hg-skins" role="group" aria-label="Visual da ampulheta"></div>
+    </section>
     <section>
       <h3 class="label">Tempos prontos</h3>
       <div class="presets" id="presets"></div>
@@ -769,18 +795,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
 <!-- Ampulheta: relógio em tela cheia -->
 <section class="screen" id="screen-clock" hidden aria-label="Ampulheta">
-  <svg class="clock-glass" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    <defs>
-      <clipPath id="clip-top"><rect id="sand-top" x="0" y="21" width="100" height="27"/></clipPath>
-      <clipPath id="clip-bot"><rect id="sand-bot" x="0" y="79" width="100" height="0"/></clipPath>
-    </defs>
-    <path d="M30 21 H70 C69 37 56 43 50 48 C44 43 31 37 30 21 Z" fill="#d11f1d" clip-path="url(#clip-top)"/>
-    <path d="M30 79 C31 64 44 57 50 52 C56 57 69 64 70 79 Z" fill="#d11f1d" clip-path="url(#clip-bot)"/>
-    <line id="sand-stream" x1="50" y1="47" x2="50" y2="79" stroke="#d11f1d" stroke-width="1.2" opacity="0"/>
-    <path d="M27 18 H73 C73 38 58 44 56 50 C58 56 73 62 73 82 H27 C27 62 42 56 44 50 C42 44 27 38 27 18 Z" fill="none" stroke="#f0f6f6" stroke-width="1.6" stroke-linejoin="round"/>
-    <rect x="18" y="10" width="64" height="8" rx="2.5" fill="#f0f6f6"/>
-    <rect x="18" y="82" width="64" height="8" rx="2.5" fill="#f0f6f6"/>
-  </svg>
+  <svg class="clock-art" id="clock-art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
   <div class="clock-flash" aria-hidden="true"></div>
   <div class="clock-top">
     <button class="ghost-btn" id="clock-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Tempos</button>
@@ -1004,6 +1019,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const BOMB_LIMIT = 3600; // segundos
   const LP_PRESETS = [10, 20, 25, 30, 40], LP_PLAYERS = [2, 6], LP_MIN = -999, LP_MAX = 9999;
   const LP_GAUGES = [{ id: 'coracao', name: 'Coração' }, { id: 'pocao', name: 'Poção' }, { id: 'barra', name: 'Barra' }, { id: 'bateria', name: 'Bateria' }, { id: 'vela', name: 'Vela' }];
+  const HG_SKINS = [{ id: 'classica', name: 'Clássica' }, { id: 'madeira', name: 'Madeira' }, { id: 'neon', name: 'Neon' }, { id: 'galaxia', name: 'Galáxia' }, { id: 'agua', name: 'Água' }, { id: 'pizza', name: 'Pizza' }];
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MEEPLE_D = document.getElementById('meeple').getAttribute('d');
 
@@ -1214,7 +1230,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const modeBtns = [...document.querySelectorAll('.controls .seg button')];
   const fontBtns = [...document.querySelectorAll('#font-seg button')];
 
-  const settings = { v: 2, mode: 'winner', winners: 1, teams: 2, seconds: 10, scale: 1, icon: 'aleatorio', timerSecs: 30, alarm: true, timerMode: 'hourglass', bombMin: 15, bombMax: 60, score: defaultScore(), dice: { faces: 6, players: [{ color: '#e8433a', qty: 1 }] }, lp: { players: 2, start: 20, facing: true, turn: false, gauge: 'coracao', game: null } };
+  const settings = { v: 2, mode: 'winner', winners: 1, teams: 2, seconds: 10, scale: 1, icon: 'aleatorio', timerSecs: 30, alarm: true, timerMode: 'hourglass', hgSkin: 'classica', bombMin: 15, bombMax: 60, score: defaultScore(), dice: { faces: 6, players: [{ color: '#e8433a', qty: 1 }] }, lp: { players: 2, start: 20, facing: true, turn: false, gauge: 'coracao', game: null } };
 
   let W = 0, H = 0, DPR = 1, felt = null, vignette = null;
   let phase = 'idle'; // idle | counting | result
@@ -1255,6 +1271,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (Number.isInteger(src.timerSecs) && src.timerSecs >= 1 && src.timerSecs <= 5999) settings.timerSecs = src.timerSecs;
     if (typeof src.alarm === 'boolean') settings.alarm = src.alarm;
     if (src.timerMode === 'hourglass' || src.timerMode === 'bomb') settings.timerMode = src.timerMode;
+    if (HG_SKINS.some(k => k.id === src.hgSkin)) settings.hgSkin = src.hgSkin;
     if (src.score && typeof src.score === 'object') settings.score = cleanScore(src.score);
     if (Number.isInteger(src.bombMin) && Number.isInteger(src.bombMax) && src.bombMin >= 1 && src.bombMax <= BOMB_LIMIT && src.bombMin <= src.bombMax) {
       settings.bombMin = src.bombMin; settings.bombMax = src.bombMax;
@@ -1854,7 +1871,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   $('clock-alarm').addEventListener('click', () => { setAlarm(!settings.alarm); if (settings.alarm) unlockAudio(); });
 
   const TIMER_TEXT = {
-    hourglass: { sub: 'Escolha o tempo do turno. Na tela seguinte, toque em qualquer lugar para começar.', alarm: 'Apita por 3 segundos quando o tempo acaba.' },
+    hourglass: { sub: 'Escolha o visual e o tempo do turno. Na tela seguinte, toque em qualquer lugar para começar.', alarm: 'Apita por 3 segundos quando o tempo acaba.' },
     bomb: { sub: 'O app sorteia um tempo secreto entre o mínimo e o máximo. Ninguém vê a contagem, só a bomba, até ela explodir.', alarm: 'Tic-tac durante a contagem e estrondo na explosão.' }
   };
   function setTimerMode(m) {
@@ -1881,8 +1898,151 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     go('bomb');
   });
 
+  // ---------- visuais da ampulheta ----------
+  // Cada visual é um desenho 100×100 atrás do relógio. svg(k) monta o desenho (k = prefixo dos ids)
+  // e set(raiz, p) mostra o andamento: p = 0 no início e 1 quando o tempo acaba.
+  const HG_GLASS = 'M27 18 H73 C73 38 58 44 56 50 C58 56 73 62 73 82 H27 C27 62 42 56 44 50 C42 44 27 38 27 18 Z';
+  const HG_TOP = 'M30 21 H70 C69 37 56 43 50 48 C44 43 31 37 30 21 Z';
+  const HG_BOT = 'M30 79 C31 64 44 57 50 52 C56 57 69 64 70 79 Z';
+  const hgEl = (root, cls) => { const c = root._hg || (root._hg = {}); return c[cls] || (c[cls] = root.querySelector('.' + cls)); };
+  const starD = (x, y, r) => { const q = r * .32; return `M${x} ${y - r} L${x + q} ${y - q} L${x + r} ${y} L${x + q} ${y + q} L${x} ${y + r} L${x - q} ${y + q} L${x - r} ${y} L${x - q} ${y - q} Z`; };
+  const circleD = (cx, cy, r) => `M${cx} ${cy - r} A${r} ${r} 0 1 1 ${cx} ${cy + r} A${r} ${r} 0 1 1 ${cx} ${cy - r} Z`;
+  const sandClips = k => `<clipPath id="${k}t"><rect class="hg-ct" x="0" y="21" width="100" height="27"/></clipPath>
+    <clipPath id="${k}b"><rect class="hg-cb" x="0" y="79" width="100" height="0"/></clipPath>`;
+  function sandSet(root, p) {
+    const t = hgEl(root, 'hg-ct'), b = hgEl(root, 'hg-cb');
+    t.setAttribute('y', 21 + p * 27); t.setAttribute('height', 27 * (1 - p));
+    b.setAttribute('y', 79 - p * 27); b.setAttribute('height', 27 * p);
+  }
+  // linha de neon: brilho largo e fraco por baixo, núcleo fino e claro por cima
+  const neonPath = (d, glow, core, w) => `<path d="${d}" fill="none" stroke="${glow}" stroke-width="${w * 5}" stroke-linejoin="round" stroke-linecap="round" opacity=".16"/>
+    <path d="${d}" fill="none" stroke="${glow}" stroke-width="${w * 2.6}" stroke-linejoin="round" stroke-linecap="round" opacity=".38"/>
+    <path d="${d}" fill="none" stroke="${core}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // onda de água que se repete a cada "len" unidades, preenchida até o fundo
+  const waveD = (amp, len) => { let d = 'M-60 0'; for (let x = -60; x < 160; x += len) d += ` q${len / 4} ${-amp} ${len / 2} 0 t${len / 2} 0`; return d + ' V120 H-60 Z'; };
+  const AQ_GLASS = 'M23 10 H77 L70.5 87 C70.2 90.5 68.5 92 65 92 H35 C31.5 92 29.8 90.5 29.5 87 Z';
+
+  const HG_ART = {
+    classica: {
+      op: .17, flash: '#d11f1d', set: sandSet,
+      svg: k => `<defs>${sandClips(k)}</defs>
+        <path d="${HG_TOP}" fill="#d11f1d" clip-path="url(#${k}t)"/>
+        <path d="${HG_BOT}" fill="#d11f1d" clip-path="url(#${k}b)"/>
+        <line class="hg-stream" x1="50" y1="47" x2="50" y2="79" stroke="#d11f1d" stroke-width="1.2"/>
+        <path d="${HG_GLASS}" fill="none" stroke="#f0f6f6" stroke-width="1.6" stroke-linejoin="round"/>
+        <rect x="18" y="10" width="64" height="8" rx="2.5" fill="#f0f6f6"/>
+        <rect x="18" y="82" width="64" height="8" rx="2.5" fill="#f0f6f6"/>`
+    },
+    madeira: {
+      op: .3, flash: '#d9962e', set: sandSet,
+      svg: k => `<defs>${sandClips(k)}
+          <linearGradient id="${k}w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5e3416"/><stop offset=".5" stop-color="#b87736"/><stop offset="1" stop-color="#5e3416"/></linearGradient>
+          <linearGradient id="${k}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe39a"/><stop offset="1" stop-color="#d99a35"/></linearGradient></defs>
+        <path d="${HG_GLASS}" fill="rgba(255,232,180,.1)"/>
+        <path d="${HG_TOP}" fill="url(#${k}s)" clip-path="url(#${k}t)"/>
+        <path d="${HG_BOT}" fill="url(#${k}s)" clip-path="url(#${k}b)"/>
+        <line class="hg-stream" x1="50" y1="47" x2="50" y2="79" stroke="#ecbd57" stroke-width="1.1"/>
+        <path d="${HG_GLASS}" fill="none" stroke="#f6e2b8" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M31.5 22.5 C32.5 32 38 38 43 42.5 M31.5 77.5 C32.5 68 38 62 43 57.5" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".5"/>
+        ${[16.5, 79.5].map(x => `<rect x="${x}" y="16" width="4" height="68" rx="2" fill="url(#${k}w)"/>
+          ${[30, 50, 70].map(y => `<ellipse cx="${x + 2}" cy="${y}" rx="3.4" ry="2.4" fill="url(#${k}w)"/>`).join('')}`).join('')}
+        ${[8, 83].map(y => `<rect x="10" y="${y}" width="80" height="9" rx="3" fill="url(#${k}w)"/>
+          <path d="M14 ${y + 3} C30 ${y + 2} 45 ${y + 4.6} 62 ${y + 3} S80 ${y + 2.4} 86 ${y + 3.6} M18 ${y + 6.2} C34 ${y + 5.4} 52 ${y + 7} 82 ${y + 6}" fill="none" stroke="#3f220c" stroke-width=".55" opacity=".6"/>`).join('')}`
+    },
+    neon: {
+      op: .4, flash: '#ff2fb3', set: sandSet,
+      svg: k => `<defs>${sandClips(k)}</defs>
+        <path d="${HG_TOP}" fill="#ff2fb3" clip-path="url(#${k}t)"/>
+        <path d="${HG_BOT}" fill="#ff2fb3" clip-path="url(#${k}b)"/>
+        <line class="hg-stream nx-dash" x1="50" y1="47" x2="50" y2="79" stroke="#ff8ad6" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 2.5"/>
+        ${neonPath(HG_GLASS, '#19e6ff', '#d4fdff', 1.1)}
+        ${neonPath('M19 13 H81 M19 87 H81', '#19e6ff', '#d4fdff', 2.2)}`
+    },
+    galaxia: {
+      op: .36, flash: '#7c4dff', set: sandSet,
+      svg: k => {
+        const sky = [[8, 30, 2.2], [92, 22, 2], [12, 70, 1.8], [88, 64, 2.4], [5, 50, 1.4], [95, 44, 1.4], [86, 92, 1.6], [14, 94, 1.6], [91, 5, 1.6], [9, 7, 2]];
+        const top = [[40, 25, 2.6], [58, 26, 2.2], [49, 32, 3], [44, 40, 1.8], [55, 38, 2], [35, 23, 1.6], [64, 23, 1.6]];
+        const bot = [[42, 74, 2.6], [57, 72, 2.4], [50, 65, 2], [36, 76, 1.6], [64, 76, 1.8], [48, 58, 1.6]];
+        const stars = (list, fill) => list.map(([x, y, r], i) => `<path class="gx-tw" style="animation-delay:-${(i * .53) % 2.2}s" d="${starD(x, y, r)}" fill="${fill}"/>`).join('');
+        return `<defs>${sandClips(k)}<linearGradient id="${k}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".55" stop-color="#b04dff"/><stop offset="1" stop-color="#ff6fb5"/></linearGradient></defs>
+          ${stars(sky, '#ffffff')}
+          <path d="${HG_GLASS}" fill="rgba(80,50,180,.22)"/>
+          <g clip-path="url(#${k}t)"><path d="${HG_TOP}" fill="url(#${k}s)"/>${stars(top, '#fff3c4')}</g>
+          <g clip-path="url(#${k}b)"><path d="${HG_BOT}" fill="url(#${k}s)"/>${stars(bot, '#fff3c4')}</g>
+          <line class="hg-stream gx-dots" x1="50" y1="47" x2="50" y2="79" stroke="#ffe3fb" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="0 3.2"/>
+          <path d="${HG_GLASS}" fill="none" stroke="#cbbcff" stroke-width="1.4" stroke-linejoin="round"/>
+          ${[10, 82].map(y => `<rect x="18" y="${y}" width="64" height="8" rx="2.5" fill="#3d2d86" stroke="#cbbcff" stroke-width="1"/><path d="${starD(50, y + 4, 3.2)}" fill="#ffd86b"/>`).join('')}`;
+      }
+    },
+    agua: {
+      op: .34, flash: '#1f7ae0',
+      set: (root, p) => hgEl(root, 'aq-lvl').setAttribute('transform', `translate(0 ${16 + p * 80})`),
+      svg: k => {
+        const bub = [[38, 58, 1.3, 0], [55, 66, 1, .8], [62, 46, 1.2, 1.6], [45, 38, .9, .5], [50, 70, 1.1, 1.2], [33, 50, .8, 2], [59, 30, .8, 1.9]];
+        return `<defs><clipPath id="${k}g"><path d="${AQ_GLASS}"/></clipPath>
+            <linearGradient id="${k}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc0ff"/><stop offset=".8" stop-color="#1a56b8"/></linearGradient></defs>
+          <path d="${AQ_GLASS}" fill="rgba(200,230,255,.07)"/>
+          <g clip-path="url(#${k}g)"><g class="aq-lvl" transform="translate(0 16)">
+            <g class="aq-w2"><path d="${waveD(1.9, 22)}" fill="#8fd8ff" opacity=".5" transform="translate(0 -1.2)"/></g>
+            <g class="aq-w1"><path d="${waveD(1.6, 26)}" fill="url(#${k}w)"/></g>
+            ${bub.map(([x, y, r, d]) => `<circle class="aq-b" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#e6f6ff" stroke-width=".7" style="animation-delay:-${d}s"/>`).join('')}
+          </g></g>
+          <path d="${AQ_GLASS}" fill="none" stroke="#d6eeff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M28.5 16 L33.5 82" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".35"/>
+          <path d="M66 16 L64.5 34" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".25"/>`;
+      }
+    },
+    pizza: {
+      op: .34, flash: '#e8433a',
+      set: (root, p) => {
+        const R = 44;
+        let d;
+        if (p <= .0005) d = circleD(50, 50, R);
+        else if (p >= .9995) d = 'M0 0';
+        else {
+          const a = p * 2 * Math.PI, sx = (50 + R * Math.sin(a)).toFixed(2), sy = (50 - R * Math.cos(a)).toFixed(2);
+          d = `M50 50 L${sx} ${sy} A${R} ${R} 0 ${p < .5 ? 1 : 0} 1 50 ${50 - R} Z`;
+        }
+        hgEl(root, 'pz-left').setAttribute('d', d);
+      },
+      svg: k => {
+        const pep = [[50, 25], [66, 31], [74, 47], [69, 64], [55, 74], [38, 72], [27, 58], [28, 40], [38, 28], [52, 41], [61, 53], [43, 56], [39, 42]];
+        const basil = [[58, 33, 30], [71, 56, -40], [46, 66, 70], [31, 49, -20], [45, 32, 110], [57, 62, 15]];
+        const blobs = [[44, 36, 5, 3], [63, 42, 4, 3], [56, 66, 5, 2.6], [34, 64, 4, 3], [33, 33, 3.4, 2.4], [68, 70, 3.4, 2.2]];
+        const crumbs = [[62, 18, .9], [70, 24, .7], [57, 14, .6], [76, 30, .6], [66, 13, .5]];
+        return `<defs><clipPath id="${k}c"><path class="pz-left" d="${circleD(50, 50, 44)}"/></clipPath></defs>
+          <circle cx="50" cy="50" r="46.5" fill="rgba(240,246,246,.08)" stroke="#f0f6f6" stroke-width="1.3"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#f0f6f6" stroke-width=".5" opacity=".35"/>
+          ${crumbs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d68a3c"/>`).join('')}
+          <g clip-path="url(#${k}c)">
+            <circle cx="50" cy="50" r="40" fill="#d68a3c" stroke="#a9612a" stroke-width="1.2"/>
+            <circle cx="50" cy="50" r="34.5" fill="#c9352b"/>
+            <circle cx="50" cy="50" r="33" fill="#f5c542"/>
+            ${blobs.map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#ffe17e" opacity=".85"/>`).join('')}
+            ${pep.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.3" fill="#a82a24"/><circle cx="${x - .4}" cy="${y - .4}" r="3.3" fill="#cc3d32"/><circle cx="${x + 1.2}" cy="${y - 1}" r=".5" fill="#7d1b17"/><circle cx="${x - 1.3}" cy="${y + 1}" r=".45" fill="#7d1b17"/>`).join('')}
+            ${basil.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="2.4" ry="1.2" fill="#3f9a45" transform="rotate(${r} ${x} ${y})"/>`).join('')}
+            ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return `<line x1="50" y1="50" x2="${(50 + 40 * Math.sin(a)).toFixed(2)}" y2="${(50 - 40 * Math.cos(a)).toFixed(2)}" stroke="#9c5520" stroke-width=".7" opacity=".55"/>`; }).join('')}
+          </g>`;
+      }
+    }
+  };
+
+  // escolha do visual: prévia de cada um com a areia já andando um pouco
+  $('hg-skins').innerHTML = HG_SKINS.map(s => `<button type="button" class="chip" data-skin="${s.id}" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true">${HG_ART[s.id].svg('hgp-' + s.id + '-')}</svg><span>${s.name}</span></button>`).join('');
+  $('hg-skins').querySelectorAll('.chip').forEach(b => HG_ART[b.dataset.skin].set(b.querySelector('svg'), .35));
+  $('hg-skins').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    settings.hgSkin = b.dataset.skin; save(); renderHgSkins();
+  });
+  function renderHgSkins() {
+    $('hg-skins').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skin === settings.hgSkin)));
+  }
+
   function renderTimerSetup() {
     setTimerMode(settings.timerMode);
+    renderHgSkins();
     $('bomb-min').value = settings.bombMin;
     $('bomb-max').value = settings.bombMax;
     $('bomb-error').hidden = true;
@@ -1934,20 +2094,28 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (digitsEl.textContent !== txt) digitsEl.textContent = txt;
     digitsEl.classList.toggle('long', txt.length > 4);
   }
+  // desenho atrás do relógio no visual escolhido (só é refeito quando o visual muda)
+  const artEl = $('clock-art');
+  let artSkin = null;
+  function renderClockArt() {
+    const id = HG_ART[settings.hgSkin] ? settings.hgSkin : 'classica', art = HG_ART[id];
+    if (artSkin === id) return;
+    artSkin = id;
+    artEl._hg = {};
+    artEl.innerHTML = art.svg('hgc-');
+    clockEl.style.setProperty('--hg-op', art.op);
+    clockEl.style.setProperty('--hg-flash', art.flash);
+  }
   function setSand(p) {
-    p = clamp(p);
-    $('sand-top').setAttribute('y', 21 + p * 27);
-    $('sand-top').setAttribute('height', 27 * (1 - p));
-    $('sand-bot').setAttribute('y', 79 - p * 27);
-    $('sand-bot').setAttribute('height', 27 * p);
+    if (artSkin) HG_ART[artSkin].set(artEl, clamp(p));
   }
   function clockReset() {
     stopAlarm();
     clock.state = 'ready';
-    clockEl.classList.remove('is-running', 'is-ringing', 'is-low');
+    clockEl.classList.remove('is-running', 'is-ringing', 'is-low', 'is-flowing');
+    renderClockArt();
     setDigits(settings.timerSecs);
     setSand(0);
-    $('sand-stream').setAttribute('opacity', '0');
     $('clock-hint').textContent = 'Toque na tela para começar';
     $('clock-hint').hidden = false;
     $('clock-reset').hidden = true;
@@ -1961,7 +2129,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     clockEl.classList.add('is-running');
     $('clock-hint').hidden = true;
     $('clock-reset').hidden = false;
-    $('sand-stream').setAttribute('opacity', '.9');
+    clockEl.classList.add('is-flowing');
     keepAwake();
     buzz(15);
   }
@@ -1975,9 +2143,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       if (rem <= 0) {
         clock.state = 'ringing';
         clock.ringUntil = now + 3000;
-        clockEl.classList.remove('is-low');
+        clockEl.classList.remove('is-low', 'is-flowing');
         clockEl.classList.add('is-ringing');
-        $('sand-stream').setAttribute('opacity', '0');
+        setSand(1);
         if (settings.alarm) { playAlarm(); buzz([300, 150, 300, 150, 300, 150, 300]); }
       }
     } else if (clock.state === 'ringing' && now >= clock.ringUntil) {
