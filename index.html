@@ -52,6 +52,13 @@ body{
   background:rgba(0,0,0,.22);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0
 }
 .icon-btn svg{width:1.3rem;height:1.3rem}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.lang-seg{padding:3px;gap:1px}
+.lang-seg .lang-ico{display:grid;place-items:center;padding:0 .1rem 0 .35rem;color:var(--muted)}
+.lang-seg .lang-ico svg{width:.95rem;height:.95rem}
+.seg.lang-seg button{min-height:2.3rem;padding:0 .55rem;font-family:var(--font-display);font-weight:400;font-size:.95rem;letter-spacing:.04em}
+.brand{min-width:0}
+.brand-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .status{
   position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 4.4rem);text-align:center;
@@ -380,7 +387,57 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
 /* Bomba */
 #timer-mode{display:flex;width:100%}
-#timer-mode button{flex:1;justify-content:center}
+#timer-mode button{flex:1;justify-content:center;padding:0 .45rem;gap:.35rem;min-width:0}
+
+/* Relógio de xadrez: escolha */
+.cc-rows{display:grid;gap:.7rem;margin-bottom:.8rem}
+.cc-row{flex-wrap:nowrap}
+.cc-tag{font-family:var(--font-display);font-size:1.15rem;align-self:center;padding-top:1.2rem;min-width:1.8rem}
+.cc-inc-row{flex-wrap:nowrap;align-items:center}
+.cc-inc-row .note{margin:1.2rem 0 0}
+.cc-extra-fields{margin-top:.8rem}
+.cc-presets .preset b{font-size:1.6rem}
+/* Relógio de xadrez: tela */
+#screen-chess{
+  display:grid;grid-template-rows:1fr auto 1fr;gap:8px;overflow:hidden;touch-action:none;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px)
+}
+body[data-screen="chess"] .tabbar{display:none}
+.cc-half{
+  position:relative;min-height:0;border-radius:1.4rem;background:#24272d;border:1px solid var(--line);overflow:hidden;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:background .15s,border-color .15s,opacity .2s
+}
+.cc-half:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.cc-face{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.3rem;pointer-events:none;padding:0 .8rem}
+.cc-top .cc-face{transform:rotate(180deg)}
+.cc-who{position:absolute;top:.7rem;left:.9rem;font-family:var(--font-display);font-size:1.05rem;color:var(--muted)}
+.cc-time{font-family:var(--font-display);line-height:1;width:max-content;font-size:5rem;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc-moves{font-weight:800;font-size:.95rem;color:var(--muted)}
+.cc-extra-info{font-weight:700;font-size:.8rem;color:var(--muted)}
+.cc-extra-info:empty{display:none}
+.cc-hint{margin:0;font-weight:800;font-size:1rem;color:var(--muted);min-height:1.3em}
+.cc-half.is-active{background:var(--accent);border-color:var(--accent)}
+.cc-half.is-active .cc-moves,.cc-half.is-active .cc-extra-info,.cc-half.is-active .cc-hint,.cc-half.is-active .cc-who{color:rgba(255,255,255,.88)}
+.cc-half.is-wait .cc-time{opacity:.72}
+.cc-half.is-low .cc-time{animation:cclow 1s steps(2,start) infinite}
+@keyframes cclow{50%{opacity:.35}}
+.cc-half.is-flag{background:#4a0c0a;border-color:#ff5a4a;animation:ccflag .45s steps(1,end) 6}
+.cc-half.is-flag .cc-time{color:#ffb3aa}
+.cc-half.is-flag .cc-hint{color:#ffd2cc}
+@keyframes ccflag{50%{background:#d11f1d}}
+#screen-chess.is-paused .cc-half{opacity:.5}
+.cc-toast{position:absolute;left:50%;top:1rem;transform:translateX(-50%);background:#f5c330;color:#14100a;font-weight:800;font-size:1rem;border-radius:999px;padding:.3rem .9rem;opacity:0;white-space:nowrap}
+.cc-toast.show{animation:cctoast 2.4s ease-out}
+@keyframes cctoast{0%{opacity:0;transform:translate(-50%,-6px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.cc-bar{display:flex;justify-content:center;align-items:center;gap:.45rem;flex-wrap:nowrap}
+.cc-bar .ghost-btn{min-height:2.75rem;padding:.45rem .9rem}
+.cc-bar .cc-icon{width:2.75rem;padding:0;justify-content:center}
+.cc-bar .cc-icon svg{width:1.25rem;height:1.25rem}
+#cc-pause .cc-i-play,#screen-chess.is-paused #cc-pause .cc-i-pause{display:none}
+#screen-chess.is-paused #cc-pause .cc-i-play{display:block}
+#cc-sound .cc-mute,#cc-sound[aria-pressed="false"] .cc-wave{display:none}
+#cc-sound[aria-pressed="false"] .cc-mute{display:inline}
+@media (prefers-reduced-motion: reduce){.cc-half.is-low .cc-time,.cc-half.is-flag,.cc-toast.show{animation:none}.cc-toast.show{opacity:1}}
 .mode-panel{display:grid;gap:1.5rem}
 #screen-bomb{display:grid;place-items:center;overflow:hidden;touch-action:none;padding:0}
 .bomb-flash{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff6d8 0%,#f5c330 30%,#f08a24 60%,#d11f1d 100%)}
@@ -786,10 +843,17 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
 <div class="hud">
   <div class="topbar">
-    <div class="brand"><span class="logo" aria-hidden="true"></span>Sorteador TF</div>
-    <button class="icon-btn" id="open-settings" type="button" aria-label="Configurações" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>
-    </button>
+    <div class="brand"><span class="logo" aria-hidden="true"></span><span class="brand-name">Sorteador TF</span></div>
+    <div class="top-actions">
+      <div class="pill-group seg lang-seg" id="lang-seg" role="group" aria-label="Idioma">
+        <span class="lang-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3C9.4 5.6 8.2 8.6 8.2 12s1.2 6.4 3.8 9"/></svg></span>
+        <button type="button" data-lang="pt" lang="pt-BR" aria-pressed="true">PT</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button class="icon-btn" id="open-settings" type="button" aria-label="Configurações" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>
+      </button>
+    </div>
   </div>
   <div class="controls">
     <div class="pill-group seg" role="group" aria-label="Modo do sorteio">
@@ -861,6 +925,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     <div class="pill-group seg" id="timer-mode" role="group" aria-label="Tipo de temporizador">
       <button type="button" data-tmode="hourglass" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/></svg>Ampulheta</button>
       <button type="button" data-tmode="bomb" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="14" r="7"/><path d="M15.5 9l2-2M17.5 7c1-2 2.5-3 4-2.5"/></svg>Bomba</button>
+      <button type="button" data-tmode="chess" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5.8" r="2.6"/><path d="M9.3 10h5.4M10.4 10c0 3.2-1.2 5.6-2.9 7.6h9c-1.7-2-2.9-4.4-2.9-7.6M6.5 20.5h11"/></svg>Xadrez</button>
     </div>
     <div class="mode-panel" id="hourglass-panel">
     <section>
@@ -894,6 +959,53 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
         <p class="error" id="bomb-error" role="alert" hidden></p>
       </section>
     </div>
+    <form class="mode-panel" id="chess-panel" novalidate hidden>
+      <section>
+        <h3 class="label">Tempos prontos</h3>
+        <div class="presets cc-presets" id="cc-presets"></div>
+      </section>
+      <section>
+        <h3 class="label">Tempo por jogador</h3>
+        <div class="cc-rows">
+          <div class="custom cc-row">
+            <span class="cc-tag" id="cc-tag1" hidden>J1</span>
+            <label class="field" for="cc-min1">Minutos<input id="cc-min1" type="number" inputmode="numeric" min="0" max="600"></label>
+            <span class="colon" aria-hidden="true">:</span>
+            <label class="field" for="cc-sec1">Segundos<input id="cc-sec1" type="number" inputmode="numeric" min="0" max="59"></label>
+          </div>
+          <div class="custom cc-row" id="cc-row2" hidden>
+            <span class="cc-tag" id="cc-tag2">J2</span>
+            <label class="field" for="cc-min2">Minutos<input id="cc-min2" type="number" inputmode="numeric" min="0" max="600"></label>
+            <span class="colon" aria-hidden="true">:</span>
+            <label class="field" for="cc-sec2">Segundos<input id="cc-sec2" type="number" inputmode="numeric" min="0" max="59"></label>
+          </div>
+        </div>
+        <div class="toggle-row cc-toggle">
+          <div><b>Tempos diferentes</b><small>J1 fica na parte de baixo da tela e J2 na de cima.</small></div>
+          <button class="switch" id="cc-diff" type="button" role="switch" aria-checked="false" aria-label="Tempos diferentes"></button>
+        </div>
+      </section>
+      <section>
+        <h3 class="label">Incremento por lance</h3>
+        <div class="custom cc-inc-row">
+          <label class="field" for="cc-inc">Segundos<input id="cc-inc" type="number" inputmode="numeric" min="0" max="600"></label>
+          <p class="note">Somado ao relógio de quem acabou de jogar.</p>
+        </div>
+      </section>
+      <section>
+        <div class="toggle-row">
+          <div><b>Tempo extra</b><small>Mais tempo quando cada jogador completa um lance definido.</small></div>
+          <button class="switch" id="cc-extra" type="button" role="switch" aria-checked="false" aria-label="Tempo extra"></button>
+        </div>
+        <div class="custom cc-extra-fields" id="cc-extra-fields" hidden>
+          <label class="field" for="cc-xmove">Depois do lance<input id="cc-xmove" type="number" inputmode="numeric" min="1" max="200"></label>
+          <span class="colon" aria-hidden="true">+</span>
+          <label class="field" for="cc-xmin">Minutos<input id="cc-xmin" type="number" inputmode="numeric" min="1" max="600"></label>
+        </div>
+      </section>
+      <p class="error" id="cc-error" role="alert" hidden></p>
+      <button class="primary wide" type="submit">Usar este relógio</button>
+    </form>
     <div class="toggle-row">
       <div><b>Alarme ao terminar</b><small id="alarm-desc">Apita por 3 segundos quando o tempo acaba.</small></div>
       <button class="switch" id="alarm-switch" type="button" role="switch" aria-checked="true" aria-label="Alarme ao terminar"></button>
@@ -932,6 +1044,36 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   </div>
   <div class="clock-bottom"><button class="primary" id="bomb-reset" type="button" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Desarmar</button></div>
+</section>
+
+<!-- Ampulheta: relógio de xadrez (J2 em cima, virado para o outro lado) -->
+<section class="screen" id="screen-chess" hidden aria-label="Relógio de xadrez">
+  <div class="cc-half cc-top" data-p="1" role="button" tabindex="0">
+    <div class="cc-face">
+      <span class="cc-who"></span>
+      <div class="cc-time">0:00</div>
+      <div class="cc-moves"></div>
+      <div class="cc-extra-info"></div>
+      <p class="cc-hint"></p>
+      <span class="cc-toast" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="cc-bar">
+    <button class="ghost-btn" id="cc-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="cc-back-label">Tempos</span></button>
+    <button class="ghost-btn cc-icon" id="cc-pause" type="button" aria-label="Pausar" hidden><svg class="cc-i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><svg class="cc-i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg></button>
+    <button class="ghost-btn" id="cc-reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span id="cc-reset-label">Reiniciar</span></button>
+    <button class="ghost-btn cc-icon" id="cc-sound" type="button" aria-pressed="true" aria-label="Som ligado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="cc-wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="cc-mute" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+  </div>
+  <div class="cc-half cc-bottom" data-p="0" role="button" tabindex="0">
+    <div class="cc-face">
+      <span class="cc-who"></span>
+      <div class="cc-time">0:00</div>
+      <div class="cc-moves"></div>
+      <div class="cc-extra-info"></div>
+      <p class="cc-hint"></p>
+      <span class="cc-toast" aria-hidden="true"></span>
+    </div>
+  </div>
 </section>
 
 <!-- Dados: configuração -->
@@ -1200,6 +1342,298 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
 <script>
 (() => {
+  // ---------- idiomas (português e inglês) ----------
+  // O texto em português é a chave; EN guarda a versão em inglês. {n}, {s}... são trocados pelos valores.
+  const EN = {
+    // sorteio (tela inicial)
+    'Mesa: coloque os dedos aqui': 'Table: put your fingers here',
+    'Logo do Sorteador TF': 'Sorteador TF logo',
+    'Todo mundo põe um dedo na tela': 'Everyone put a finger on the screen',
+    'Idioma': 'Language',
+    'Configurações': 'Settings',
+    'Modo do sorteio': 'Pick mode',
+    'Vencedor': 'Winner',
+    'Times': 'Teams',
+    'Quantidade': 'Amount',
+    'Diminuir quantidade': 'Decrease amount',
+    'Aumentar quantidade': 'Increase amount',
+    'Tempo do sorteio': 'Pick time',
+    'Menos tempo': 'Less time',
+    'Mais tempo': 'More time',
+    'vencedor': 'winner',
+    'vencedores': 'winners',
+    'times': 'teams',
+    'Sorteia um dedo. Bom para decidir quem começa a partida.': 'Picks one finger. Good for deciding who goes first.',
+    'Sorteia {n} dedos de uma vez.': 'Picks {n} fingers at once.',
+    'Divide os dedos em {n} times do tamanho mais parecido possível.': 'Splits the fingers into {n} teams as even as possible.',
+    'A contagem de {s} segundos começa quando houver {m} dedos na tela. Quem chegar depois ainda entra; se ficar menos de {m}, ela para.': 'The {s}-second countdown starts when there are {m} fingers on the screen. Late fingers still join; if there are fewer than {m}, it stops.',
+    'No fim do sorteio, cada dedo recebe um símbolo diferente. Todos ficam na mesa e o vencedor ganha destaque.': 'At the end, each finger gets a different symbol. They all stay on the table and the winner is highlighted.',
+    'O mesmo ícone marca os times, na cor de cada time.': 'The same icon marks the teams, in each team’s color.',
+    '{n} jogadores': '{n} players',
+    'Temos um vencedor!': 'We have a winner!',
+    'Temos {n} vencedores!': 'We have {n} winners!',
+    'Times sorteados': 'Teams picked',
+    'Podem tirar os dedos: o resultado fica marcado na mesa.': 'You can lift your fingers: the result stays marked on the table.',
+    'Toque na mesa para uma nova rodada.': 'Tap the table for a new round.',
+    'Falta mais um dedo': 'One more finger needed',
+    'Faltam mais {n} dedos': '{n} more fingers needed',
+    'Para sortear um vencedor': 'To pick a winner',
+    'Para sortear {n} vencedores': 'To pick {n} winners',
+    'Para {n} times': 'For {n} teams',
+    '{w}, são precisos pelo menos {m} jogadores.': '{w}, you need at least {m} players.',
+    'VENCEDOR': 'WINNER',
+    // configurações
+    'Pronto': 'Done',
+    'Tamanho do texto': 'Text size',
+    'Pequeno': 'Small', 'P': 'S', 'Médio': 'Medium', 'Grande': 'Large', 'G': 'L', 'Muito grande': 'Extra large', 'GG': 'XL',
+    'Ícone do vencedor': 'Winner icon',
+    'Toque para trocar': 'Tap to change',
+    'Tela cheia': 'Full screen',
+    'Sair da tela cheia': 'Exit full screen',
+    // ícones do vencedor
+    'Coroa': 'Crown', 'Troféu': 'Trophy', 'Dado': 'Die', 'Torre': 'Tower', 'Cartas': 'Cards', 'Cubo': 'Cube', 'Gema': 'Gem',
+    'Poção': 'Potion', 'Peão': 'Pawn', 'Gato': 'Cat', 'Cachorro': 'Dog', 'Pato': 'Duck', 'Galinha': 'Chicken', 'Mão em L': 'L hand',
+    'Medalha': 'Medal', 'Derrota': 'Defeat', 'Foice e martelo': 'Hammer and sickle', 'Estrela': 'Star', 'Punho': 'Fist',
+    'Bandeira': 'Flag', 'Aleatório': 'Random',
+    // cores e times
+    'Vermelho': 'Red', 'Azul': 'Blue', 'Verde': 'Green', 'Amarelo': 'Yellow', 'Roxo': 'Purple', 'Laranja': 'Orange',
+    'Rosa': 'Pink', 'Ciano': 'Cyan', 'Branco': 'White', 'Marrom': 'Brown',
+    // barra de abas
+    'Ferramentas': 'Tools', 'Sorteio': 'Pick', 'Ampulheta': 'Hourglass', 'Dados': 'Dice', 'Placar': 'Score', 'Palavras': 'Words',
+    // ampulheta e bomba
+    'Escolha o visual e o tempo do turno. Na tela seguinte, toque em qualquer lugar para começar.': 'Choose the look and the turn time. On the next screen, tap anywhere to start.',
+    'O app sorteia um tempo secreto entre o mínimo e o máximo. Ninguém vê a contagem, só a bomba, até ela explodir.': 'The app picks a secret time between the minimum and the maximum. Nobody sees the countdown, only the bomb, until it blows up.',
+    'Tipo de temporizador': 'Timer type',
+    'Bomba': 'Bomb',
+    'Visual': 'Look',
+    'Visual da ampulheta': 'Hourglass look',
+    'Tempos prontos': 'Quick times',
+    'Outro tempo': 'Custom time',
+    'Minutos': 'Minutes', 'Segundos': 'Seconds',
+    'segundos': 'seconds', 'minuto': 'minute', 'minutos': 'minutes',
+    'Usar este tempo': 'Use this time',
+    'Use de 0 a 99 minutos e de 0 a 59 segundos.': 'Use 0 to 99 minutes and 0 to 59 seconds.',
+    'Escolha pelo menos 1 segundo.': 'Choose at least 1 second.',
+    'Tempo secreto': 'Secret time',
+    'Mínimo (s)': 'Minimum (s)', 'Máximo (s)': 'Maximum (s)',
+    'Armar a bomba': 'Arm the bomb',
+    'Use tempos de pelo menos 1 segundo.': 'Use times of at least 1 second.',
+    'O máximo permitido é {n} segundos (1 hora).': 'The maximum allowed is {n} seconds (1 hour).',
+    'O mínimo precisa ser menor ou igual ao máximo.': 'The minimum must be less than or equal to the maximum.',
+    'Alarme ao terminar': 'Alarm at the end',
+    'Apita por 3 segundos quando o tempo acaba.': 'Rings for 3 seconds when time is up.',
+    'Tic-tac durante a contagem e estrondo na explosão.': 'Ticking during the countdown and a bang when it blows up.',
+    'Tempos': 'Back',
+    'Alarme ligado': 'Alarm on', 'Alarme desligado': 'Alarm off',
+    'Som ligado': 'Sound on', 'Som desligado': 'Sound off',
+    'Toque na tela para começar': 'Tap the screen to start',
+    'Reiniciar': 'Restart',
+    'Toque na tela para acender o pavio': 'Tap the screen to light the fuse',
+    'Pavio aceso!': 'Fuse lit!',
+    'BUM!': 'BOOM!',
+    'Tempo secreto entre {a} s e {b} s': 'Secret time between {a} s and {b} s',
+    'Desarmar': 'Defuse',
+    'Mais': 'More', 'Menos': 'Less',
+    // relógio de xadrez
+    'Xadrez': 'Chess',
+    'Um relógio para cada jogador. Depois do seu lance, toque no seu lado da tela para passar a vez.': 'One clock for each player. After your move, tap your side of the screen to pass the turn.',
+    'Um clique a cada lance e alarme quando o tempo de alguém acaba.': 'A click on every move and an alarm when someone runs out of time.',
+    'Tempo por jogador': 'Time per player',
+    'Tempos diferentes': 'Different times',
+    'J1 fica na parte de baixo da tela e J2 na de cima.': 'P1 is on the bottom half of the screen and P2 on the top.',
+    'Incremento por lance': 'Increment per move',
+    'Somado ao relógio de quem acabou de jogar.': 'Added to the clock of whoever just moved.',
+    'Tempo extra': 'Extra time',
+    'Mais tempo quando cada jogador completa um lance definido.': 'More time when each player completes a set move.',
+    'Depois do lance': 'After move',
+    'Usar este relógio': 'Use this clock',
+    'Rápida': 'Rapid',
+    'Use de 0 a 600 minutos e de 0 a 59 segundos.': 'Use 0 to 600 minutes and 0 to 59 seconds.',
+    'Cada jogador precisa de pelo menos 1 segundo.': 'Each player needs at least 1 second.',
+    'O incremento vai de 0 a 600 segundos.': 'The increment goes from 0 to 600 seconds.',
+    'Use um lance de 1 a 200 e de 1 a 600 minutos extras.': 'Use a move from 1 to 200 and 1 to 600 extra minutes.',
+    'Relógio de xadrez': 'Chess clock',
+    'Relógio do Jogador {n}': 'Player {n} clock',
+    'lance': 'move', 'lances': 'moves',
+    '+{n} min no lance {m}': '+{n} min at move {m}',
+    '+{n} min': '+{n} min',
+    'Toque aqui se você começa': 'Tap here if you go first',
+    'Sua vez': 'Your turn',
+    'Pausado': 'Paused',
+    'Tempo esgotado!': 'Time’s up!',
+    'Pausar': 'Pause',
+    'Continuar': 'Resume',
+    'Sair?': 'Leave?',
+    'Mostrar menos visuais': 'Show fewer looks',
+    'Mostrar mais {n} visuais': 'Show {n} more looks',
+    // visuais da ampulheta
+    'Clássica': 'Classic', 'Madeira': 'Wood', 'Galáxia': 'Galaxy', 'Retrô': 'Retro', 'Pôquer': 'Poker',
+    'Dia e noite': 'Day & night', 'Nocaute': 'Knockout', 'Água': 'Water', 'Chope': 'Beer',
+    // dados
+    'Todos usam o mesmo tipo de dado, cada um na sua cor. A quantidade é escolhida por jogador.': 'Everyone uses the same kind of die, each in their own color. The number of dice is set per player.',
+    'Faces do dado': 'Die faces',
+    'Jogadores': 'Players',
+    '+ Adicionar jogador': '+ Add player',
+    'Toque na bolinha para escolher a cor. Até 6 jogadores.': 'Tap the dot to pick a color. Up to 6 players.',
+    'Ir para a mesa': 'Go to the table',
+    'Ajustar': 'Adjust',
+    'por jogador': 'per player',
+    'Todos': 'All',
+    'Jogador {n}': 'Player {n}',
+    'Cor do Jogador {n}: {c}': 'Player {n} color: {c}',
+    'Dados do Jogador {n}': 'Player {n} dice',
+    'Menos dados para o Jogador {n}': 'Fewer dice for Player {n}',
+    'Mais dados para o Jogador {n}': 'More dice for Player {n}',
+    'Remover Jogador {n}': 'Remove Player {n}',
+    'Ainda não rolou': 'Not rolled yet',
+    'Soma': 'Sum',
+    'Rolada': 'Roll',
+    'dado': 'die', 'jogador': 'player', 'jogadores': 'players',
+    // cores dos jogadores
+    'Cor do Jogador {n}': 'Player {n} color',
+    'Cores para o Jogador {n}': 'Colors for Player {n}',
+    'Escolher uma cor em uso troca as cores entre os jogadores.': 'Picking a color already in use swaps it between the players.',
+    'J': 'P',
+    // placar
+    'Monte a tabela da partida. O app soma os pontos e desconta as penalidades.': 'Set up the score sheet. The app adds up the points and subtracts the penalties.',
+    'Número de jogadores': 'Number of players',
+    'Menos jogadores': 'Fewer players', 'Mais jogadores': 'More players',
+    'Campos PV': 'VP rows',
+    'Campos de pontos': 'Point rows',
+    'Menos campos PV': 'Fewer VP rows', 'Mais campos PV': 'More VP rows',
+    'Penalidade': 'Penalty',
+    'Campos de penalidade': 'Penalty rows',
+    'Menos campos de penalidade': 'Fewer penalty rows', 'Mais campos de penalidade': 'More penalty rows',
+    'campo': 'row', 'campos': 'rows', 'Nenhum': 'None',
+    'Nomes': 'Names',
+    'Toque na bolinha para escolher a cor. Os nomes dos campos podem ser trocados direto na tabela.': 'Tap the dot to pick a color. Row names can be changed right on the table.',
+    'Quem vence': 'Who wins',
+    'Mais pontos': 'High score', 'Menos pontos': 'Low score',
+    'Mais pontos vence': 'High score wins', 'Menos pontos vence': 'Low score wins',
+    'Mais vence': 'High wins', 'Menos vence': 'Low wins',
+    'Zerar pontos': 'Clear points',
+    'Toque de novo para zerar': 'Tap again to clear',
+    'Penalidades · descontam do total': 'Penalties · subtracted from the total',
+    'Posição': 'Place',
+    'Nome do campo {x}': 'Row name {x}',
+    'Nome do Jogador {n}': 'Player {n} name',
+    'PV {n}': 'VP {n}',
+    'Penalidade {n}': 'Penalty {n}',
+    // palavras
+    'Monte a carta: quantas palavras, de quais categorias e como sortear.': 'Build the card: how many words, from which categories and how to draw them.',
+    'Escreva uma palavra para mostrar bem grande a todos. O letreiro abre coberto e cada toque revela ou cobre.': 'Type a word to show it really big to everyone. The marquee opens covered and each tap reveals or covers it.',
+    'Ferramenta de palavras': 'Word tool',
+    'Gerador': 'Generator',
+    'Letreiro': 'Marquee',
+    'Palavras por carta': 'Words per card',
+    'Mais de 6 palavras': 'More than 6 words',
+    'Mais palavras por carta': 'More words per card',
+    'Menos palavras': 'Fewer words', 'Mais palavras': 'More words',
+    'palavra': 'word', 'palavras': 'words',
+    'Categorias': 'Categories',
+    'Marcar todas': 'Select all',
+    'Desmarcar': 'Clear',
+    'Conteúdo adulto: palavrões e termos sexuais. Toque de novo em 18+ para confirmar.': 'Adult content: swear words and sexual terms. Tap 18+ again to confirm.',
+    'Como sortear': 'How to draw',
+    'Tudo misturado': 'All mixed',
+    'Uma por linha': 'One per line',
+    'Cada palavra vem de qualquer categoria marcada.': 'Each word comes from any selected category.',
+    'Escolha a categoria de cada palavra. "Qualquer" sorteia entre as marcadas.': 'Pick the category of each word. "Any" draws from the selected ones.',
+    'Qualquer': 'Any',
+    'Palavra {n}': 'Word {n}',
+    'Gerar carta': 'Deal a card',
+    'Marque pelo menos uma categoria.': 'Select at least one category.',
+    'Não deu para carregar as palavras. Confira a internet e tente de novo.': 'Couldn’t load the words. Check your internet connection and try again.',
+    'Palavra do letreiro': 'Marquee word',
+    'Escreva aqui': 'Type here',
+    'Mostrar no letreiro': 'Show on the marquee',
+    'O letreiro abre coberto. Cada toque na tela revela ou cobre a palavra.': 'The marquee opens covered. Each tap on the screen reveals or covers the word.',
+    'Escreva uma palavra primeiro.': 'Type a word first.',
+    'Carta': 'Card',
+    'Virada': 'Face down',
+    'Carta de palavras': 'Word card',
+    'Carta virada. Toque para ver as palavras.': 'Card face down. Tap to see the words.',
+    'Toque para ver': 'Tap to see',
+    'Toque na carta para ver as palavras.': 'Tap the card to see the words.',
+    'Toque na carta para virar de novo.': 'Tap the card to turn it face down again.',
+    'Nova carta': 'New card',
+    'Outra palavra': 'Another word',
+    'Coberto': 'Covered',
+    'Toque para revelar': 'Tap to reveal',
+    'Toque para cobrir': 'Tap to cover',
+    'Ações': 'Actions', 'Ação': 'Action', 'Objetos': 'Objects', 'Objeto': 'Object', 'Animais': 'Animals',
+    'Lugares': 'Places', 'Lugar': 'Place', 'Comidas e bebidas': 'Food and drink', 'Comida': 'Food',
+    'Profissões': 'Jobs', 'Profissão': 'Job', 'Esportes': 'Sports', 'Esporte': 'Sport', 'Lazer': 'Leisure',
+    'Filmes': 'Movies', 'Filme': 'Movie', 'Séries': 'TV shows', 'Série': 'TV show', 'Livros': 'Books', 'Livro': 'Book',
+    'Jogos de tabuleiro': 'Board games', 'Tabuleiro': 'Board game', 'Universo geek': 'Geek culture',
+    'Expressões populares': 'Idioms', 'Expressão': 'Idiom',
+    // LP
+    'Contador de pontos de vida. Escolha os jogadores e a vida inicial; na tela seguinte, toque em − e + para mudar a vida de cada um.': 'Life point counter. Choose the players and the starting life; on the next screen, tap − and + to change each player’s life.',
+    'Marcador de vida': 'Life gauge',
+    'Coração': 'Heart', 'Barra': 'Bar', 'Bateria': 'Battery', 'Vela': 'Candle',
+    'Vida inicial': 'Starting life',
+    'de vida': 'life',
+    '{n} de vida': '{n} life',
+    'Outra quantidade': 'Custom amount',
+    'Vida': 'Life',
+    'Começar': 'Start',
+    'Escreva um número inteiro de 1 a {n}.': 'Enter a whole number from 1 to {n}.',
+    'Continuar partida': 'Continue game',
+    'Pontos de vida': 'Life points',
+    'Menu do LP': 'LP menu',
+    'Girar os painéis 90°': 'Rotate the panels 90°',
+    'Tirar 1 de vida do {w}': 'Take 1 life from {w}',
+    'Dar 1 de vida ao {w}': 'Give 1 life to {w}',
+    'Posição dos painéis': 'Panel layout',
+    'Frente a frente': 'Face to face',
+    'Todos de um lado': 'All on one side',
+    'Toque de novo': 'Tap again',
+    'Voltar ao jogo': 'Back to the game'
+  };
+  const LANGS = ['pt', 'en'];
+  let LANG = (() => {
+    try { const s = JSON.parse(localStorage.getItem('sorteador-tf') || 'null'); if (s && LANGS.includes(s.lang)) return s.lang; } catch (e) {}
+    const nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    return /^pt\b/i.test(nav) ? 'pt' : 'en';
+  })();
+  const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  function t(s, v) {
+    let r = LANG === 'en' && hasOwn(EN, s) ? EN[s] : s;
+    if (v) r = r.replace(/\{(\w+)\}/g, (m, k) => (hasOwn(v, k) ? v[k] : m));
+    return r;
+  }
+  // textos fixos do HTML: guardados em português agora, antes de qualquer mudança, e trocados a cada troca de idioma
+  const I18N_STATIC = [];
+  (() => {
+    const keep = v => v && hasOwn(EN, v.trim());
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => (n.parentElement && !n.parentElement.closest('svg, script, style') && keep(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+    });
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) I18N_STATIC.push([n, null, n.nodeValue]);
+    document.body.querySelectorAll('[aria-label], [placeholder]').forEach(el => {
+      for (const a of ['aria-label', 'placeholder']) { const v = el.getAttribute(a); if (keep(v)) I18N_STATIC.push([el, a, v]); }
+    });
+  })();
+  function applyStaticText() {
+    for (const [node, attr, pt] of I18N_STATIC) {
+      const val = pt.replace(pt.trim(), t(pt.trim()));
+      if (attr) node.setAttribute(attr, val); else node.nodeValue = val;
+    }
+    // rótulos montados pelo script que guardam a chave em português
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  }
+  const i18nSpan = pt => `<span data-i18n="${pt}">${t(pt)}</span>`;
+  // nomes das listas (times, cores, ícones, visuais...) traduzidos na hora em que são lidos
+  function i18nNames(list, keys = ['name']) {
+    for (const o of list) for (const k of keys) {
+      const pt = o[k];
+      if (typeof pt !== 'string') continue;
+      Object.defineProperty(o, 'pt_' + k, { value: pt });
+      Object.defineProperty(o, k, { get: () => t(pt), enumerable: true, configurable: true });
+    }
+  }
+  const pvLabel = i => t('PV {n}', { n: i + 1 }), penLabel = i => t('Penalidade {n}', { n: i + 1 });
+
   const TAU = Math.PI * 2;
   // Cores de peões de madeira, uma por dedo
   const PALETTE = ['#e8433a','#f5c330','#3fae5a','#3c83db','#f08a24','#8e5bd8','#e8579a','#ede6da','#2bb3c0','#b98552'];
@@ -1220,6 +1654,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const COLOR_NAMES = { '#e8433a': 'Vermelho', '#3c83db': 'Azul', '#3fae5a': 'Verde', '#f5c330': 'Amarelo', '#8e5bd8': 'Roxo', '#f08a24': 'Laranja', '#e8579a': 'Rosa', '#2bb3c0': 'Ciano', '#ede6da': 'Branco', '#b98552': 'Marrom' };
   const MAX_PLAYERS = 6, MAX_QTY = 10;
   const BOMB_LIMIT = 3600; // segundos
+  const CHESS_MAX = 600 * 60 + 59; // segundos por jogador
   const LP_PRESETS = [10, 20, 25, 30, 40], LP_PLAYERS = [2, 6], LP_MIN = -999, LP_MAX = 9999;
   const LP_GAUGES = [{ id: 'coracao', name: 'Coração' }, { id: 'pocao', name: 'Poção' }, { id: 'barra', name: 'Barra' }, { id: 'bateria', name: 'Bateria' }, { id: 'vela', name: 'Vela' }];
   // Palavras: categorias do gerador (a ordem é a dos botões; short e color vão na etiqueta da carta)
@@ -1239,6 +1674,8 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     { id: 'retro', name: 'Retrô' }, { id: 'meeples', name: 'Meeples' }, { id: 'poquer', name: 'Pôquer' }, { id: 'dianoite', name: 'Dia e noite' },
     { id: 'nocaute', name: 'Nocaute' }, { id: 'agua', name: 'Água' }, { id: 'chope', name: 'Chope' }, { id: 'pizza', name: 'Pizza' }
   ];
+  i18nNames(TEAMS); i18nNames(LP_GAUGES); i18nNames(WORD_CATS, ['name', 'short']); i18nNames(HG_SKINS);
+  for (const c of Object.keys(COLOR_NAMES)) { const pt = COLOR_NAMES[c]; Object.defineProperty(COLOR_NAMES, c, { get: () => t(pt), enumerable: true }); }
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MEEPLE_D = document.getElementById('meeple').getAttribute('d');
 
@@ -1254,7 +1691,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const darken = (c, t) => mix(c, '#000000', t);
   const lum = hex => { const [r, g, b] = rgb(hex).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
   const readableOn = hex => { const L = lum(hex); return (L + .05) / (lum(DARK) + .05) >= (lum(INK) + .05) / (L + .05) ? DARK : INK; };
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const plural = (n, one, many) => `${n} ${n === 1 ? t(one) : t(many)}`;
   function starPts(cx, cy, R, r) {
     const p = [];
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; p.push((cx + rad * Math.cos(a)).toFixed(1) + ',' + (cy + rad * Math.sin(a)).toFixed(1)); }
@@ -1424,6 +1861,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       <circle cx="50" cy="77" r="6.5" fill="${O}"/>
       <polygon points="${starPts(84, 14, 9, 3.6)}" fill="${lighten(F, .5)}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>` }
   );
+  i18nNames(ICONS);
   const RANDOM_POOL = ICONS.filter(i => !i.random).map(i => i.id);
   const isRandom = () => settings.icon === 'aleatorio';
   const DROP_GAP = 110; // ms entre a queda de um símbolo e o próximo
@@ -1449,8 +1887,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const modeBtns = [...document.querySelectorAll('.controls .seg button')];
   const fontBtns = [...document.querySelectorAll('#font-seg button')];
 
-  const settings = { v: 2, mode: 'winner', winners: 1, teams: 2, seconds: 10, scale: 1, icon: 'aleatorio', timerSecs: 30, alarm: true, timerMode: 'hourglass', hgSkin: 'classica', bombMin: 15, bombMax: 60, score: defaultScore(), dice: { faces: 6, players: [{ color: '#e8433a', qty: 1 }] }, lp: { players: 2, start: 20, facing: true, turn: false, gauge: 'coracao', game: null }, words: defaultWords() };
+  const settings = { v: 2, mode: 'winner', winners: 1, teams: 2, seconds: 10, scale: 1, icon: 'aleatorio', timerSecs: 30, alarm: true, lang: LANG, timerMode: 'hourglass', hgSkin: 'classica', bombMin: 15, bombMax: 60, chess: defaultChess(), score: defaultScore(), dice: { faces: 6, players: [{ color: '#e8433a', qty: 1 }] }, lp: { players: 2, start: 20, facing: true, turn: false, gauge: 'coracao', game: null }, words: defaultWords() };
 
+  function defaultChess() { return { t1: 300, t2: 300, diff: false, inc: 3, extra: false, xmove: 40, xmin: 30 }; }
   function defaultWords() {
     return { tool: 'gen', count: 3, cats: WORD_CATS.filter(c => c.id !== 'adulto').map(c => c.id), mode: 'mix', lines: Array(WORDS_MAX).fill('any'), facedown: false, sign: '' };
   }
@@ -1483,6 +1922,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     let src = data && data.settings;
     if (!src) { try { src = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { src = null; } }
     if (!src) return;
+    if (LANGS.includes(src.lang)) settings.lang = src.lang;
     if (src.mode === 'winner' || src.mode === 'teams') settings.mode = src.mode;
     if (Number.isInteger(src.winners)) settings.winners = clamp(src.winners, ...LIMITS.winner);
     if (Number.isInteger(src.teams)) settings.teams = clamp(src.teams, ...LIMITS.teams);
@@ -1492,7 +1932,19 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (src.v >= 2 && ICONS.some(i => i.id === src.icon)) settings.icon = src.icon;
     if (Number.isInteger(src.timerSecs) && src.timerSecs >= 1 && src.timerSecs <= 5999) settings.timerSecs = src.timerSecs;
     if (typeof src.alarm === 'boolean') settings.alarm = src.alarm;
-    if (src.timerMode === 'hourglass' || src.timerMode === 'bomb') settings.timerMode = src.timerMode;
+    if (['hourglass', 'bomb', 'chess'].includes(src.timerMode)) settings.timerMode = src.timerMode;
+    const ch = src.chess;
+    if (ch && typeof ch === 'object') {
+      const okT = v => Number.isInteger(v) && v >= 1 && v <= CHESS_MAX;
+      const c = settings.chess;
+      if (okT(ch.t1)) c.t1 = ch.t1;
+      if (okT(ch.t2)) c.t2 = ch.t2;
+      if (typeof ch.diff === 'boolean') c.diff = ch.diff;
+      if (Number.isInteger(ch.inc) && ch.inc >= 0 && ch.inc <= 600) c.inc = ch.inc;
+      if (typeof ch.extra === 'boolean') c.extra = ch.extra;
+      if (Number.isInteger(ch.xmove) && ch.xmove >= 1 && ch.xmove <= 200) c.xmove = ch.xmove;
+      if (Number.isInteger(ch.xmin) && ch.xmin >= 1 && ch.xmin <= 600) c.xmin = ch.xmin;
+    }
     if (HG_SKINS.some(k => k.id === src.hgSkin)) settings.hgSkin = src.hgSkin;
     const sw = src.words;
     if (sw && typeof sw === 'object') {
@@ -1544,7 +1996,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     document.documentElement.style.fontSize = (16 * settings.scale) + 'px';
     modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
     fontBtns.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.scale) === settings.scale)));
-    countVal.textContent = m === 'winner' ? plural(v, 'vencedor', 'vencedores') : `${v} times`;
+    countVal.textContent = m === 'winner' ? plural(v, 'vencedor', 'vencedores') : `${v} ${t('times')}`;
     $('count-dec').disabled = v <= lo;
     $('count-inc').disabled = v >= hi;
     const ti = TIMES.indexOf(settings.seconds);
@@ -1552,15 +2004,15 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     $('time-dec').disabled = ti <= 0;
     $('time-inc').disabled = ti >= TIMES.length - 1;
     captionEl.textContent = m === 'winner'
-      ? (v === 1 ? 'Sorteia um dedo. Bom para decidir quem começa a partida.' : `Sorteia ${v} dedos de uma vez.`)
-      : `Divide os dedos em ${v} times do tamanho mais parecido possível.`;
+      ? (v === 1 ? t('Sorteia um dedo. Bom para decidir quem começa a partida.') : t('Sorteia {n} dedos de uma vez.', { n: v }))
+      : t('Divide os dedos em {n} times do tamanho mais parecido possível.', { n: v });
     const min = minFingers();
-    hintSubEl.textContent = `A contagem de ${settings.seconds} segundos começa quando houver ${min} dedos na tela. Quem chegar depois ainda entra; se ficar menos de ${min}, ela para.`;
+    hintSubEl.textContent = t('A contagem de {s} segundos começa quando houver {m} dedos na tela. Quem chegar depois ainda entra; se ficar menos de {m}, ela para.', { s: settings.seconds, m: min });
     $('icon-preview').innerHTML = iconSvg(settings.icon, BRAND);
     $('icon-name').textContent = iconById(settings.icon).name;
     $('icon-note').textContent = isRandom()
-      ? 'No fim do sorteio, cada dedo recebe um símbolo diferente. Todos ficam na mesa e o vencedor ganha destaque.'
-      : 'O mesmo ícone marca os times, na cor de cada time.';
+      ? t('No fim do sorteio, cada dedo recebe um símbolo diferente. Todos ficam na mesa e o vencedor ganha destaque.')
+      : t('O mesmo ícone marca os times, na cor de cada time.');
     grid.querySelectorAll('.icon-opt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.icon === settings.icon)));
     vignette = null;
   }
@@ -1579,7 +2031,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   $('time-inc').addEventListener('click', () => changeSetting(() => { const i = TIMES.indexOf(settings.seconds); settings.seconds = TIMES[Math.min(TIMES.length - 1, i + 1)]; }));
 
   // painel de configurações
-  grid.innerHTML = ICONS.map(ic => `<button type="button" class="icon-opt" data-icon="${ic.id}" aria-pressed="false"><span class="icon-art" aria-hidden="true">${iconSvg(ic.id, BRAND)}</span><span>${ic.name}</span></button>`).join('');
+  grid.innerHTML = ICONS.map(ic => `<button type="button" class="icon-opt" data-icon="${ic.id}" aria-pressed="false"><span class="icon-art" aria-hidden="true">${iconSvg(ic.id, BRAND)}</span>${i18nSpan(ic.pt_name)}</button>`).join('');
   function setGrid(open) { grid.hidden = !open; iconBtn.setAttribute('aria-expanded', String(open)); }
   function openSheet() { if (phase !== 'idle' || fingers.size) return; sheet.hidden = false; setGrid(false); $('sheet-close').focus(); }
   function closeSheet() { sheet.hidden = true; setGrid(false); $('open-settings').focus(); }
@@ -1595,11 +2047,29 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   });
   fontBtns.forEach(b => b.addEventListener('click', () => { settings.scale = Number(b.dataset.scale); save(); renderSettings(); }));
 
+  // idioma: botões PT | EN na tela inicial
+  const langBtns = [...document.querySelectorAll('#lang-seg button')];
+  const onLangChange = [];
+  function applyLang(l) {
+    LANG = settings.lang = LANGS.includes(l) ? l : 'pt';
+    document.documentElement.lang = LANG === 'en' ? 'en' : 'pt-BR';
+    applyStaticText();
+    langBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+    migrateScoreLabels();
+    onLangChange.forEach(fn => fn());
+    renderSettings();
+    updateHud();
+  }
+  langBtns.forEach(b => b.addEventListener('click', () => {
+    if (phase !== 'idle' || fingers.size || b.dataset.lang === LANG) return;
+    applyLang(b.dataset.lang); save(); buzz(10);
+  }));
+
   // tela cheia
   const fsBtn = $('fullscreen');
   const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   if (document.fullscreenEnabled || document.webkitFullscreenEnabled) $('fs-section').hidden = false;
-  const syncFs = () => { $('fs-label').textContent = isFs() ? 'Sair da tela cheia' : 'Tela cheia'; };
+  const syncFs = () => { $('fs-label').textContent = isFs() ? t('Sair da tela cheia') : t('Tela cheia'); };
   document.addEventListener('fullscreenchange', syncFs);
   document.addEventListener('webkitfullscreenchange', syncFs);
   fsBtn.addEventListener('click', async () => {
@@ -1701,28 +2171,28 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       bigEl.classList.add('is-number');
       bigEl.textContent = String(Math.max(1, Math.ceil((countMs - (performance.now() - countStart)) / 1000)));
       subEl.textContent = settings.mode === 'winner'
-        ? `${n} jogadores · ${plural(settings.winners, 'vencedor', 'vencedores')}`
-        : `${n} jogadores · ${settings.teams} times`;
+        ? `${t('{n} jogadores', { n })} · ${plural(settings.winners, 'vencedor', 'vencedores')}`
+        : `${t('{n} jogadores', { n })} · ${settings.teams} ${t('times')}`;
     } else if (result) {
       statusEl.classList.add('on');
       if (result.mode === 'winner') {
-        bigEl.textContent = result.count === 1 ? 'Temos um vencedor!' : `Temos ${result.count} vencedores!`;
+        bigEl.textContent = result.count === 1 ? t('Temos um vencedor!') : t('Temos {n} vencedores!', { n: result.count });
         subEl.textContent = '';
       } else {
-        bigEl.textContent = 'Times sorteados';
+        bigEl.textContent = t('Times sorteados');
         subEl.innerHTML = TEAMS.slice(0, result.count)
           .map((tm, i) => `<b><span class="dot" style="background:${tm.color}"></span>${tm.name} ${result.marks.filter(m => m.team === i).length}</b>`)
           .join(' &nbsp;·&nbsp; ');
       }
-      noteEl.textContent = phase === 'result' ? 'Podem tirar os dedos: o resultado fica marcado na mesa.' : 'Toque na mesa para uma nova rodada.';
+      noteEl.textContent = phase === 'result' ? t('Podem tirar os dedos: o resultado fica marcado na mesa.') : t('Toque na mesa para uma nova rodada.');
     } else if (n > 0) {
       const min = minFingers(), missing = min - n;
       statusEl.classList.add('on');
-      bigEl.textContent = missing === 1 ? 'Falta mais um dedo' : `Faltam mais ${missing} dedos`;
+      bigEl.textContent = missing === 1 ? t('Falta mais um dedo') : t('Faltam mais {n} dedos', { n: missing });
       const what = settings.mode === 'winner'
-        ? (settings.winners === 1 ? 'Para sortear um vencedor' : `Para sortear ${settings.winners} vencedores`)
-        : `Para ${settings.teams} times`;
-      subEl.textContent = `${what}, são precisos pelo menos ${min} jogadores.`;
+        ? (settings.winners === 1 ? t('Para sortear um vencedor') : t('Para sortear {n} vencedores', { n: settings.winners }))
+        : t('Para {n} times', { n: settings.teams });
+      subEl.textContent = t('{w}, são precisos pelo menos {m} jogadores.', { w: what, m: min });
     } else {
       statusEl.classList.remove('on');
     }
@@ -1848,7 +2318,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     ctx.restore();
   }
   const drawPill = (x, y, team, alpha, scale) => drawLabel(x, y, team.name.toUpperCase(), team.color, DARK, alpha, scale);
-  const drawWinnerTag = (x, y, alpha) => drawLabel(x, y, 'VENCEDOR', BRAND, '#ffffff', alpha, 1);
+  const drawWinnerTag = (x, y, alpha) => drawLabel(x, y, t('VENCEDOR'), BRAND, '#ffffff', alpha, 1);
 
   // modo Aleatório: a ficha do dedo fica logo acima dele e "cai" no fim do sorteio
   const fingerBadgeY = (m, R) => aboveY(m, baseRadius() * 1.05, R + 10);
@@ -2015,14 +2485,15 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (screen === 'draw') draw(now);
     else if (screen === 'clock') clockTick(now);
     else if (screen === 'bomb') bombTick(now);
+    else if (screen === 'chess') chessTick(now);
     requestAnimationFrame(frame);
   }
 
   // ---------- navegação entre telas ----------
   // Cada tela tem um #nome, então o botão voltar do celular funciona.
-  const HASH_BY_SCREEN = { draw: 'sorteio', timer: 'ampulheta', clock: 'ampulheta-relogio', bomb: 'ampulheta-bomba', dice: 'dados', roll: 'dados-mesa', score: 'placar', scoretable: 'placar-tabela', lp: 'lp', lpboard: 'lp-mesa', words: 'palavras', wordcard: 'palavras-carta', wordsign: 'palavras-letreiro' };
+  const HASH_BY_SCREEN = { draw: 'sorteio', timer: 'ampulheta', clock: 'ampulheta-relogio', bomb: 'ampulheta-bomba', chess: 'ampulheta-xadrez', dice: 'dados', roll: 'dados-mesa', score: 'placar', scoretable: 'placar-tabela', lp: 'lp', lpboard: 'lp-mesa', words: 'palavras', wordcard: 'palavras-carta', wordsign: 'palavras-letreiro' };
   const SCREEN_BY_HASH = Object.fromEntries(Object.entries(HASH_BY_SCREEN).map(([k, v]) => [v, k]));
-  const PANELS = { timer: $('screen-timer'), clock: $('screen-clock'), bomb: $('screen-bomb'), dice: $('screen-dice'), roll: $('screen-roll'), score: $('screen-score'), scoretable: $('screen-scoretable'), lp: $('screen-lp'), lpboard: $('screen-lpboard'), words: $('screen-words'), wordcard: $('screen-wordcard'), wordsign: $('screen-wordsign') };
+  const PANELS = { timer: $('screen-timer'), clock: $('screen-clock'), bomb: $('screen-bomb'), chess: $('screen-chess'), dice: $('screen-dice'), roll: $('screen-roll'), score: $('screen-score'), scoretable: $('screen-scoretable'), lp: $('screen-lp'), lpboard: $('screen-lpboard'), words: $('screen-words'), wordcard: $('screen-wordcard'), wordsign: $('screen-wordsign') };
   const tabs = [...document.querySelectorAll('.tab')];
   let screen = 'draw', pushedSub = false;
 
@@ -2046,19 +2517,21 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (s === 'lpboard' && !settings.lp.game) { s = 'lp'; history.replaceState(null, '', '#lp'); }
     if (screen === 'clock' && s !== 'clock') clockReset();
     if (screen === 'bomb' && s !== 'bomb') bombReset(false);
+    if (screen === 'chess' && s !== 'chess') chessLeave();
     if (screen === 'lpboard' && s !== 'lpboard') lpLeave();
     if (screen === 'wordsign' && s !== 'wordsign') releaseAwake();
-    if (s !== 'clock' && s !== 'bomb' && s !== 'roll' && s !== 'scoretable' && s !== 'lpboard' && s !== 'wordcard' && s !== 'wordsign') pushedSub = false;
+    if (s !== 'clock' && s !== 'bomb' && s !== 'chess' && s !== 'roll' && s !== 'scoretable' && s !== 'lpboard' && s !== 'wordcard' && s !== 'wordsign') pushedSub = false;
     if (s === 'clock' && screen !== 'clock') clockRound = 0; // cada ida ao relógio começa no round 1
     screen = s;
     body.dataset.screen = s;
     for (const [name, el] of Object.entries(PANELS)) el.hidden = name !== s;
-    const tabFor = s === 'clock' || s === 'bomb' ? 'timer' : s === 'roll' ? 'dice' : s === 'scoretable' ? 'score' : s === 'lpboard' ? 'lp' : s === 'wordcard' || s === 'wordsign' ? 'words' : s;
+    const tabFor = s === 'clock' || s === 'bomb' || s === 'chess' ? 'timer' : s === 'roll' ? 'dice' : s === 'scoretable' ? 'score' : s === 'lpboard' ? 'lp' : s === 'wordcard' || s === 'wordsign' ? 'words' : s;
     tabs.forEach(t => { if (t.dataset.go === tabFor) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
     if (!sheet.hidden) closeSheet();
     if (s === 'timer') renderTimerSetup();
     if (s === 'clock') clockReset();
     if (s === 'bomb') bombReset(false);
+    if (s === 'chess') chessReset();
     if (s === 'dice') renderDiceSetup();
     if (s === 'roll') renderRoll();
     if (s === 'score') renderScoreSetup();
@@ -2075,7 +2548,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const fmtTime = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   const presetLabel = sec => sec < 60 ? 'segundos' : sec === 60 ? 'minuto' : 'minutos';
 
-  $('presets').innerHTML = PRESETS.map(sec => `<button type="button" class="preset" data-sec="${sec}"><b>${fmtTime(sec)}</b><small>${presetLabel(sec)}</small></button>`).join('');
+  $('presets').innerHTML = PRESETS.map(sec => `<button type="button" class="preset" data-sec="${sec}"><b>${fmtTime(sec)}</b><small>${i18nSpan(presetLabel(sec))}</small></button>`).join('');
   $('presets').addEventListener('click', e => {
     const b = e.target.closest('.preset');
     if (b) useTime(Number(b.dataset.sec));
@@ -2085,10 +2558,10 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     const m = parseInt($('custom-min').value || '0', 10), sec = parseInt($('custom-sec').value || '0', 10);
     const err = $('custom-error');
     if (!Number.isFinite(m) || !Number.isFinite(sec) || m < 0 || m > 99 || sec < 0 || sec > 59) {
-      err.textContent = 'Use de 0 a 99 minutos e de 0 a 59 segundos.'; err.hidden = false; return;
+      err.textContent = t('Use de 0 a 99 minutos e de 0 a 59 segundos.'); err.hidden = false; return;
     }
     const total = m * 60 + sec;
-    if (total < 1) { err.textContent = 'Escolha pelo menos 1 segundo.'; err.hidden = false; return; }
+    if (total < 1) { err.textContent = t('Escolha pelo menos 1 segundo.'); err.hidden = false; return; }
     err.hidden = true;
     useTime(total);
   });
@@ -2101,24 +2574,28 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     settings.alarm = on; save();
     $('alarm-switch').setAttribute('aria-checked', String(on));
     $('clock-alarm').setAttribute('aria-pressed', String(on));
-    $('clock-alarm-label').textContent = on ? 'Alarme ligado' : 'Alarme desligado';
+    $('clock-alarm-label').textContent = on ? t('Alarme ligado') : t('Alarme desligado');
     $('bomb-sound').setAttribute('aria-pressed', String(on));
-    $('bomb-sound-label').textContent = on ? 'Som ligado' : 'Som desligado';
+    $('bomb-sound-label').textContent = on ? t('Som ligado') : t('Som desligado');
+    $('cc-sound').setAttribute('aria-pressed', String(on));
+    $('cc-sound').setAttribute('aria-label', on ? t('Som ligado') : t('Som desligado'));
   }
   $('alarm-switch').addEventListener('click', () => setAlarm(!settings.alarm));
   $('clock-alarm').addEventListener('click', () => { setAlarm(!settings.alarm); if (settings.alarm) unlockAudio(); });
 
   const TIMER_TEXT = {
     hourglass: { sub: 'Escolha o visual e o tempo do turno. Na tela seguinte, toque em qualquer lugar para começar.', alarm: 'Apita por 3 segundos quando o tempo acaba.' },
-    bomb: { sub: 'O app sorteia um tempo secreto entre o mínimo e o máximo. Ninguém vê a contagem, só a bomba, até ela explodir.', alarm: 'Tic-tac durante a contagem e estrondo na explosão.' }
+    bomb: { sub: 'O app sorteia um tempo secreto entre o mínimo e o máximo. Ninguém vê a contagem, só a bomba, até ela explodir.', alarm: 'Tic-tac durante a contagem e estrondo na explosão.' },
+    chess: { sub: 'Um relógio para cada jogador. Depois do seu lance, toque no seu lado da tela para passar a vez.', alarm: 'Um clique a cada lance e alarme quando o tempo de alguém acaba.' }
   };
   function setTimerMode(m) {
     settings.timerMode = m; save();
     document.querySelectorAll('#timer-mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tmode === m)));
     $('hourglass-panel').hidden = m !== 'hourglass';
     $('bomb-panel').hidden = m !== 'bomb';
-    $('timer-sub').textContent = TIMER_TEXT[m].sub;
-    $('alarm-desc').textContent = TIMER_TEXT[m].alarm;
+    $('chess-panel').hidden = m !== 'chess';
+    $('timer-sub').textContent = t(TIMER_TEXT[m].sub);
+    $('alarm-desc').textContent = t(TIMER_TEXT[m].alarm);
   }
   document.querySelectorAll('#timer-mode button').forEach(b => b.addEventListener('click', () => setTimerMode(b.dataset.tmode)));
   $('bomb-form').addEventListener('submit', e => {
@@ -2126,9 +2603,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     const lo = parseInt($('bomb-min').value || '0', 10), hi = parseInt($('bomb-max').value || '0', 10);
     const err = $('bomb-error');
     let msg = '';
-    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo < 1 || hi < 1) msg = 'Use tempos de pelo menos 1 segundo.';
-    else if (lo > BOMB_LIMIT || hi > BOMB_LIMIT) msg = `O máximo permitido é ${BOMB_LIMIT} segundos (1 hora).`;
-    else if (lo > hi) msg = 'O mínimo precisa ser menor ou igual ao máximo.';
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo < 1 || hi < 1) msg = t('Use tempos de pelo menos 1 segundo.');
+    else if (lo > BOMB_LIMIT || hi > BOMB_LIMIT) msg = t('O máximo permitido é {n} segundos (1 hora).', { n: BOMB_LIMIT });
+    else if (lo > hi) msg = t('O mínimo precisa ser menor ou igual ao máximo.');
     if (msg) { err.textContent = msg; err.hidden = false; return; }
     err.hidden = true;
     settings.bombMin = lo; settings.bombMax = hi; save();
@@ -2491,7 +2968,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   // Fechado, mostra só 3 (o escolhido sempre entre eles) e o botão Mais; aberto, mostra todos.
   const HG_SHOWN = 3;
   let hgOpen = false;
-  $('hg-skins').innerHTML = HG_SKINS.map(s => `<button type="button" class="chip" data-skin="${s.id}" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true">${HG_ART[s.id].svg('hgp-' + s.id + '-')}</svg><span>${s.name}</span></button>`).join('')
+  $('hg-skins').innerHTML = HG_SKINS.map(s => `<button type="button" class="chip" data-skin="${s.id}" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true">${HG_ART[s.id].svg('hgp-' + s.id + '-')}</svg>${i18nSpan(s.pt_name)}</button>`).join('')
     + `<button type="button" class="chip hg-more" id="hg-more" aria-expanded="false"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="6" opacity=".35"/><path class="hg-more-v" d="M50 33 V67" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M33 50 H67" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg><span>Mais</span></button>`;
   $('hg-skins').querySelectorAll('.chip[data-skin]').forEach(b => { const a = HG_ART[b.dataset.skin]; a.set(b.querySelector('svg'), a.prev ?? .35); });
   $('hg-skins').addEventListener('click', e => {
@@ -2517,9 +2994,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     });
     const more = $('hg-more');
     more.setAttribute('aria-expanded', String(hgOpen));
-    more.querySelector('span').textContent = hgOpen ? 'Menos' : 'Mais';
+    more.querySelector('span').textContent = hgOpen ? t('Menos') : t('Mais');
     more.querySelector('.hg-more-v').style.display = hgOpen ? 'none' : '';
-    more.setAttribute('aria-label', hgOpen ? 'Mostrar menos visuais' : `Mostrar mais ${HG_SKINS.length - HG_SHOWN} visuais`);
+    more.setAttribute('aria-label', hgOpen ? t('Mostrar menos visuais') : t('Mostrar mais {n} visuais', { n: HG_SKINS.length - HG_SHOWN }));
   }
 
   function renderTimerSetup() {
@@ -2528,6 +3005,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     $('bomb-min').value = settings.bombMin;
     $('bomb-max').value = settings.bombMax;
     $('bomb-error').hidden = true;
+    renderChessSetup();
     $('presets').querySelectorAll('.preset').forEach(b => b.classList.toggle('is-last', Number(b.dataset.sec) === settings.timerSecs));
     if (!PRESETS.includes(settings.timerSecs)) {
       $('custom-min').value = Math.floor(settings.timerSecs / 60);
@@ -2927,7 +3405,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     renderClockArt();
     setDigits(settings.timerSecs);
     setSand(0);
-    $('clock-hint').textContent = 'Toque na tela para começar';
+    $('clock-hint').textContent = t('Toque na tela para começar');
     $('clock-hint').hidden = false;
     $('clock-reset').hidden = true;
     setAlarm(settings.alarm);
@@ -2995,7 +3473,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     <svg class="boom-art" viewBox="0 0 200 200" aria-hidden="true">
       <polygon points="${burstPts(100, 100, 98, 60, 13)}" fill="#f08a24" stroke="#14100a" stroke-width="5" stroke-linejoin="round"/>
       <polygon points="${burstPts(100, 100, 72, 46, 13, .25)}" fill="#f5c330"/>
-      <text x="100" y="106" text-anchor="middle" dominant-baseline="middle" font-family="'Lilita One','Arial Rounded MT Bold',sans-serif" font-size="50" fill="#d11f1d" stroke="#14100a" stroke-width="3" paint-order="stroke">BUM!</text>
+      <text id="bomb-boom" x="100" y="106" text-anchor="middle" dominant-baseline="middle" font-family="'Lilita One','Arial Rounded MT Bold',sans-serif" font-size="50" fill="#d11f1d" stroke="#14100a" stroke-width="3" paint-order="stroke">BUM!</text>
     </svg>`;
 
   function playTick(high) {
@@ -3028,14 +3506,16 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
   const bomb = { state: 'ready', end: 0, nextTick: 0, tickHigh: true, boomUntil: 0 };
   const bombEl = $('screen-bomb');
-  function bombRangeText() { return `Tempo secreto entre ${settings.bombMin} s e ${settings.bombMax} s`; }
+  function bombRangeText() { return t('Tempo secreto entre {a} s e {b} s', { a: settings.bombMin, b: settings.bombMax }); }
   function bombReset(pop) {
     bomb.state = 'ready';
     bombEl.classList.remove('is-lit', 'is-boom');
     const art = $('bomb-art');
     art.classList.remove('pop');
     if (pop && !reduceMotion) { void art.getBoundingClientRect(); art.classList.add('pop'); }
-    $('bomb-hint').textContent = 'Toque na tela para acender o pavio';
+    $('bomb-hint').textContent = t('Toque na tela para acender o pavio');
+    $('bomb-boom').textContent = t('BUM!');
+    $('bomb-boom').setAttribute('font-size', LANG === 'en' ? 42 : 50);
     $('bomb-range').textContent = bombRangeText();
     $('bomb-reset').hidden = true;
     setAlarm(settings.alarm);
@@ -3050,7 +3530,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     bomb.state = 'lit';
     $('bomb-art').classList.remove('pop');
     bombEl.classList.add('is-lit');
-    $('bomb-hint').textContent = 'Pavio aceso!';
+    $('bomb-hint').textContent = t('Pavio aceso!');
     $('bomb-reset').hidden = false;
     keepAwake();
     buzz(15);
@@ -3081,6 +3561,247 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   $('bomb-back').addEventListener('click', () => goBack('timer'));
   $('bomb-sound').addEventListener('click', () => { setAlarm(!settings.alarm); if (settings.alarm) unlockAudio(); });
 
+  // ---------- relógio de xadrez ----------
+  // Dois relógios: J1 embaixo e J2 em cima (virado). Depois do lance, o jogador toca no seu lado e passa a vez.
+  // Incremento: somado a quem acabou de jogar. Tempo extra: somado quando o jogador completa o lance definido.
+  const CC = () => settings.chess;
+  const CHESS_PRESETS = [
+    { t: 60, inc: 0, name: 'Bullet' }, { t: 180, inc: 2, name: 'Blitz' }, { t: 300, inc: 3, name: 'Blitz' },
+    { t: 600, inc: 5, name: 'Rápida' }, { t: 900, inc: 10, name: 'Rápida' }, { t: 5400, inc: 30, name: 'Clássica', extra: [40, 30] }
+  ];
+  const chessEl = $('screen-chess');
+  const ccHalves = [...chessEl.querySelectorAll('.cc-half')].sort((a, b) => a.dataset.p - b.dataset.p); // [J1, J2]
+  const chess = { state: 'ready', turn: -1, left: [0, 0], moves: [0, 0], extraDone: [false, false], last: 0, flag: -1 };
+  const ccStart = () => [CC().t1 * 1000, (CC().diff ? CC().t2 : CC().t1) * 1000];
+
+  // escolha
+  $('cc-presets').innerHTML = CHESS_PRESETS.map((pr, i) => `<button type="button" class="preset" data-i="${i}"><b>${pr.t / 60}+${pr.inc}</b><small>${i18nSpan(pr.name)}</small></button>`).join('');
+  $('cc-presets').addEventListener('click', e => {
+    const b = e.target.closest('.preset');
+    if (!b) return;
+    const pr = CHESS_PRESETS[Number(b.dataset.i)], c = CC();
+    Object.assign(c, { t1: pr.t, t2: pr.t, diff: false, inc: pr.inc, extra: !!pr.extra });
+    if (pr.extra) { c.xmove = pr.extra[0]; c.xmin = pr.extra[1]; }
+    save();
+    pushedSub = true;
+    go('chess');
+  });
+  const splitT = s => [Math.floor(s / 60), s % 60];
+  function renderChessSetup() {
+    const c = CC(), [m1, s1] = splitT(c.t1), [m2, s2] = splitT(c.t2);
+    $('cc-min1').value = m1; $('cc-sec1').value = s1;
+    $('cc-min2').value = m2; $('cc-sec2').value = s2;
+    $('cc-inc').value = c.inc;
+    $('cc-xmove').value = c.xmove; $('cc-xmin').value = c.xmin;
+    $('cc-error').hidden = true;
+    ccSyncToggles();
+    $('cc-presets').querySelectorAll('.preset').forEach(b => {
+      const pr = CHESS_PRESETS[Number(b.dataset.i)];
+      b.classList.toggle('is-last', !c.diff && c.t1 === pr.t && c.inc === pr.inc && c.extra === !!pr.extra && (!pr.extra || (c.xmove === pr.extra[0] && c.xmin === pr.extra[1])));
+    });
+  }
+  function ccSyncToggles() {
+    const c = CC();
+    $('cc-diff').setAttribute('aria-checked', String(c.diff));
+    $('cc-row2').hidden = !c.diff;
+    $('cc-tag1').hidden = !c.diff;
+    $('cc-tag1').textContent = t('J') + 1; $('cc-tag2').textContent = t('J') + 2;
+    $('cc-extra').setAttribute('aria-checked', String(c.extra));
+    $('cc-extra-fields').hidden = !c.extra;
+  }
+  $('cc-diff').addEventListener('click', () => { CC().diff = !CC().diff; save(); ccSyncToggles(); });
+  $('cc-extra').addEventListener('click', () => { CC().extra = !CC().extra; save(); ccSyncToggles(); });
+  $('chess-panel').addEventListener('submit', e => {
+    e.preventDefault();
+    const num = id => { const v = $(id).value.trim(); return v === '' ? 0 : Number(v); };
+    const c = CC(), err = $('cc-error');
+    const fail = msg => { err.textContent = msg; err.hidden = false; };
+    const times = [];
+    for (const k of c.diff ? [1, 2] : [1]) {
+      const m = num('cc-min' + k), sec = num('cc-sec' + k);
+      if (![m, sec].every(Number.isInteger) || m < 0 || m > 600 || sec < 0 || sec > 59) return fail(t('Use de 0 a 600 minutos e de 0 a 59 segundos.'));
+      if (m * 60 + sec < 1) return fail(t('Cada jogador precisa de pelo menos 1 segundo.'));
+      times.push(m * 60 + sec);
+    }
+    const inc = num('cc-inc');
+    if (!Number.isInteger(inc) || inc < 0 || inc > 600) return fail(t('O incremento vai de 0 a 600 segundos.'));
+    const xm = num('cc-xmove'), xmin = num('cc-xmin');
+    if (c.extra && (!Number.isInteger(xm) || !Number.isInteger(xmin) || xm < 1 || xm > 200 || xmin < 1 || xmin > 600)) return fail(t('Use um lance de 1 a 200 e de 1 a 600 minutos extras.'));
+    err.hidden = true;
+    c.t1 = times[0]; c.t2 = c.diff ? times[1] : times[0]; c.inc = inc;
+    if (c.extra) { c.xmove = xm; c.xmin = xmin; }
+    save();
+    pushedSub = true;
+    go('chess');
+  });
+
+  // tela do relógio
+  function ccFmt(ms) {
+    ms = Math.max(0, ms);
+    if (ms < 10000) { const d = Math.floor(ms / 100); return `0:0${Math.floor(d / 10)}.${d % 10}`; } // décimos nos últimos 10 s
+    const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${Math.floor(s / 60)}:${ss}`;
+  }
+  // o tamanho dos números é o mesmo nos dois lados e só muda quando o formato mais longo muda (ou a tela gira)
+  let ccFitKey = '', ccShown = ['', ''];
+  function fitChess(force) {
+    const pats = ['0:00.0', ...ccStart().map(ccFmt), ...chess.left.map(ccFmt)].map(x => x.replace(/\d/g, '0'));
+    const longest = pats.reduce((a, b) => (b.length > a.length ? b : a));
+    const key = longest + '|' + ccHalves[0].clientWidth + 'x' + ccHalves[0].clientHeight;
+    if (!force && key === ccFitKey) return;
+    ccFitKey = key;
+    const el = ccHalves[0].querySelector('.cc-time'), keep = el.textContent;
+    const maxW = ccHalves[0].clientWidth * .86, maxH = ccHalves[0].clientHeight * .46;
+    el.textContent = longest;
+    let lo = 16, hi = 420;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      el.style.fontSize = mid + 'px';
+      if (el.offsetWidth <= maxW && el.offsetHeight <= maxH) lo = mid; else hi = mid;
+    }
+    el.textContent = keep;
+    ccHalves.forEach(h => { h.querySelector('.cc-time').style.fontSize = lo + 'px'; });
+  }
+  function ccDraw() {
+    ccHalves.forEach((h, p) => {
+      const txt = ccFmt(chess.left[p]);
+      if (txt !== ccShown[p]) { ccShown[p] = txt; h.querySelector('.cc-time').textContent = txt; }
+      h.classList.toggle('is-low', chess.state === 'running' && chess.turn === p && chess.left[p] < 10000);
+    });
+    fitChess(false);
+  }
+  function renderChess() {
+    const c = CC(), st = chess.state;
+    chessEl.classList.toggle('is-paused', st === 'paused');
+    ccHalves.forEach((h, p) => {
+      const active = (st === 'running' || st === 'paused') && chess.turn === p;
+      h.classList.toggle('is-active', active);
+      h.classList.toggle('is-wait', (st === 'running' || st === 'paused') && chess.turn !== p);
+      h.classList.toggle('is-flag', st === 'flag' && chess.flag === p);
+      h.querySelector('.cc-who').textContent = t('J') + (p + 1);
+      h.querySelector('.cc-moves').textContent = plural(chess.moves[p], 'lance', 'lances');
+      h.querySelector('.cc-extra-info').textContent = c.extra && !chess.extraDone[p] ? t('+{n} min no lance {m}', { n: c.xmin, m: c.xmove }) : '';
+      h.querySelector('.cc-hint').textContent =
+        st === 'ready' ? t('Toque aqui se você começa')
+        : st === 'paused' ? t('Pausado')
+        : st === 'flag' ? (chess.flag === p ? t('Tempo esgotado!') : '')
+        : active ? t('Sua vez') : '';
+      h.setAttribute('aria-label', t('Relógio do Jogador {n}', { n: p + 1 }) + ': ' + ccFmt(chess.left[p]));
+    });
+    const playing = st === 'running' || st === 'paused';
+    $('cc-pause').hidden = !playing;
+    $('cc-pause').setAttribute('aria-label', st === 'paused' ? t('Continuar') : t('Pausar'));
+    ccDraw();
+  }
+  function ccAdvance(now) {
+    if (chess.state !== 'running') return;
+    const p = chess.turn;
+    chess.left[p] -= now - chess.last;
+    chess.last = now;
+    if (chess.left[p] <= 0) {
+      chess.left[p] = 0;
+      chess.state = 'flag'; chess.flag = p;
+      if (settings.alarm) playAlarm('classica');
+      buzz([400, 100, 400]);
+      releaseAwake();
+      renderChess();
+    }
+  }
+  function chessTick(now) { ccAdvance(now); ccDraw(); }
+  function playClack() {
+    try {
+      if (!audioCtx) return;
+      const t0 = audioCtx.currentTime + .003;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(1500, t0); o.frequency.exponentialRampToValueAtTime(420, t0 + .045);
+      g.gain.setValueAtTime(.4, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .07);
+      o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0 + .08);
+    } catch (e) {}
+  }
+  function ccToast(p, text) {
+    const el = ccHalves[p].querySelector('.cc-toast');
+    el.textContent = text;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  }
+  function chessTap(p) {
+    const now = performance.now();
+    if (chess.state === 'ready') { // quem começa toca no seu lado
+      unlockAudio();
+      chess.state = 'running'; chess.turn = p; chess.last = now;
+      keepAwake();
+      if (settings.alarm) playClack();
+      buzz(20);
+      renderChess();
+      return;
+    }
+    if (chess.state !== 'running' || chess.turn !== p) return;
+    ccAdvance(now);
+    if (chess.state !== 'running') return; // o tempo acabou antes do toque
+    const c = CC();
+    chess.moves[p]++;
+    chess.left[p] += c.inc * 1000;
+    if (c.extra && !chess.extraDone[p] && chess.moves[p] >= c.xmove) {
+      chess.left[p] += c.xmin * 60000; chess.extraDone[p] = true;
+      ccToast(p, t('+{n} min', { n: c.xmin }));
+    }
+    chess.turn = 1 - p; chess.last = now;
+    if (settings.alarm) playClack();
+    buzz(20);
+    renderChess();
+  }
+  ccHalves.forEach((h, p) => {
+    h.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); chessTap(p); });
+    h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chessTap(p); } });
+  });
+  function chessPause() {
+    const now = performance.now();
+    if (chess.state === 'running') { ccAdvance(now); if (chess.state === 'running') { chess.state = 'paused'; releaseAwake(); } }
+    else if (chess.state === 'paused') { chess.state = 'running'; chess.last = now; keepAwake(); }
+    renderChess();
+  }
+  $('cc-pause').addEventListener('click', chessPause);
+  // Reiniciar e sair no meio da partida pedem um segundo toque
+  let ccConfirmTimer = null;
+  function ccConfirm(which) {
+    clearTimeout(ccConfirmTimer);
+    $('cc-reset').classList.toggle('confirm', which === 'reset');
+    $('cc-back').classList.toggle('confirm', which === 'back');
+    $('cc-reset-label').textContent = which === 'reset' ? t('Toque de novo') : t('Reiniciar');
+    $('cc-back-label').textContent = which === 'back' ? t('Sair?') : t('Tempos');
+    if (which) ccConfirmTimer = setTimeout(() => ccConfirm(null), 3000);
+  }
+  const ccInGame = () => (chess.state === 'running' || chess.state === 'paused') && chess.moves[0] + chess.moves[1] > 0;
+  $('cc-reset').addEventListener('click', () => {
+    if (chess.state !== 'ready' && !$('cc-reset').classList.contains('confirm')) { ccConfirm('reset'); return; }
+    chessReset();
+  });
+  $('cc-back').addEventListener('click', () => {
+    if (ccInGame() && !$('cc-back').classList.contains('confirm')) {
+      if (chess.state === 'running') chessPause();
+      ccConfirm('back');
+      return;
+    }
+    goBack('timer');
+  });
+  $('cc-sound').addEventListener('click', () => { setAlarm(!settings.alarm); if (settings.alarm) unlockAudio(); });
+  function chessReset() {
+    stopAlarm();
+    Object.assign(chess, { state: 'ready', turn: -1, left: ccStart(), moves: [0, 0], extraDone: [false, false], flag: -1 });
+    ccConfirm(null);
+    setAlarm(settings.alarm);
+    ccShown = ['', ''];
+    renderChess();
+    requestAnimationFrame(() => fitChess(true));
+  }
+  function chessLeave() {
+    stopAlarm();
+    chess.state = 'ready';
+    ccConfirm(null);
+    releaseAwake();
+  }
+  window.addEventListener('resize', () => { if (screen === 'chess') fitChess(false); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'chess' && chess.state === 'running') keepAwake(); });
+
   // ---------- placar ----------
   // Jogadores nas colunas; campos PV e Penalidade nas linhas. Valores guardados por chave
   // "p<linha>:<jogador>" (PV) e "n<linha>:<jogador>" (penalidade, sempre positiva e descontada).
@@ -3088,8 +3809,8 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   function defaultScore() {
     return {
       players: ['#e8433a', '#3c83db', '#3fae5a', '#f5c330'].map(color => ({ name: '', color })),
-      pv: [1, 2, 3, 4, 5].map(i => 'PV ' + i),
-      pen: ['Penalidade 1'],
+      pv: [0, 1, 2, 3, 4].map(pvLabel),
+      pen: [penLabel(0)],
       vals: {}, lowWins: false, ready: false
     };
   }
@@ -3104,8 +3825,8 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
         return { name: str(pl && pl.name), color };
       });
     }
-    if (Array.isArray(sc.pv) && sc.pv.length) out.pv = sc.pv.slice(0, 15).map((n, i) => str(n).trim() || 'PV ' + (i + 1));
-    if (Array.isArray(sc.pen)) out.pen = sc.pen.slice(0, 5).map((n, i) => str(n).trim() || 'Penalidade ' + (i + 1));
+    if (Array.isArray(sc.pv) && sc.pv.length) out.pv = sc.pv.slice(0, 15).map((n, i) => str(n).trim() || pvLabel(i));
+    if (Array.isArray(sc.pen)) out.pen = sc.pen.slice(0, 5).map((n, i) => str(n).trim() || penLabel(i));
     if (sc.vals && typeof sc.vals === 'object') {
       for (const [k, v] of Object.entries(sc.vals)) if (/^[pn]\d+:\d+$/.test(k) && Number.isInteger(v) && v >= 0 && v <= 99999) out.vals[k] = v;
     }
@@ -3123,8 +3844,15 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     }
   }
   const SC = () => settings.score;
+  const ordinal = n => LANG === 'en' ? n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th') : n + 'º';
+  // nomes padrão dos campos (PV 1, Penalidade 1...) acompanham o idioma; nomes digitados ficam como estão
+  function migrateScoreLabels() {
+    const sc = settings.score, num = n => Number(String(n).split(' ')[1]);
+    sc.pv = sc.pv.map((n, i) => /^(PV|VP) \d+$/.test(n) && num(n) === i + 1 ? pvLabel(i) : n);
+    sc.pen = sc.pen.map((n, i) => /^(Penalidade|Penalty) \d+$/.test(n) && num(n) === i + 1 ? penLabel(i) : n);
+  }
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const playerName = j => (SC().players[j].name || '').trim() || `Jogador ${j + 1}`;
+  const playerName = j => (SC().players[j].name || '').trim() || t('Jogador {n}', { n: j + 1 });
   const CROWN = '<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 L2 7 L7.5 11 L12 4 L16.5 11 L22 7 L21 18 Z" fill="#f5c330" stroke="#14100a" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 
   function scoreStepper(prefix, key, unit) {
@@ -3138,11 +3866,11 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     const sc = SC();
     scoreStepper('sp', 'players', n => plural(n, 'jogador', 'jogadores'));
     scoreStepper('sv', 'pv', n => plural(n, 'campo', 'campos'));
-    scoreStepper('sn', 'pen', n => n === 0 ? 'Nenhum' : plural(n, 'campo', 'campos'));
+    scoreStepper('sn', 'pen', n => n === 0 ? t('Nenhum') : plural(n, 'campo', 'campos'));
     $('score-names').innerHTML = sc.players.map((pl, j) => `
       <div class="player-row" data-j="${j}">
-        <button type="button" class="swatch" style="background:${pl.color}" aria-haspopup="listbox" aria-expanded="false" aria-label="Cor do Jogador ${j + 1}: ${COLOR_NAMES[pl.color]}"></button>
-        <input class="name-input" type="text" maxlength="24" autocomplete="off" placeholder="Jogador ${j + 1}" value="${esc(pl.name)}" aria-label="Nome do Jogador ${j + 1}">
+        <button type="button" class="swatch" style="background:${pl.color}" aria-haspopup="listbox" aria-expanded="false" aria-label="${t('Cor do Jogador {n}: {c}', { n: j + 1, c: COLOR_NAMES[pl.color] })}"></button>
+        <input class="name-input" type="text" maxlength="24" autocomplete="off" placeholder="${t('Jogador {n}', { n: j + 1 })}" value="${esc(pl.name)}" aria-label="${t('Nome do Jogador {n}', { n: j + 1 })}">
       </div>`).join('');
     syncWinSeg();
   }
@@ -3158,9 +3886,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     scoreChanged(true);
   });
   $('sp-dec').addEventListener('click', () => { if (SC().players.length > SCORE_LIMITS.players[0]) { SC().players.pop(); scoreChanged(true); } });
-  $('sv-inc').addEventListener('click', () => { const a = SC().pv; if (a.length < SCORE_LIMITS.pv[1]) { a.push('PV ' + (a.length + 1)); scoreChanged(true); } });
+  $('sv-inc').addEventListener('click', () => { const a = SC().pv; if (a.length < SCORE_LIMITS.pv[1]) { a.push(pvLabel(a.length)); scoreChanged(true); } });
   $('sv-dec').addEventListener('click', () => { const a = SC().pv; if (a.length > SCORE_LIMITS.pv[0]) { a.pop(); scoreChanged(true); } });
-  $('sn-inc').addEventListener('click', () => { const a = SC().pen; if (a.length < SCORE_LIMITS.pen[1]) { a.push('Penalidade ' + (a.length + 1)); scoreChanged(true); } });
+  $('sn-inc').addEventListener('click', () => { const a = SC().pen; if (a.length < SCORE_LIMITS.pen[1]) { a.push(penLabel(a.length)); scoreChanged(true); } });
   $('sn-dec').addEventListener('click', () => { const a = SC().pen; if (a.length > SCORE_LIMITS.pen[0]) { a.pop(); scoreChanged(true); } });
   $('score-names').addEventListener('input', e => {
     const row = e.target.closest('.player-row');
@@ -3176,7 +3904,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     const b = e.target.closest('button');
     if (!b) return;
     SC().lowWins = b.dataset.low === '1'; save(); syncWinSeg();
-    if (screen === 'scoretable') { $('score-table').querySelector('.corner').textContent = SC().lowWins ? 'Menos vence' : 'Mais vence'; updateTotals(); }
+    if (screen === 'scoretable') { $('score-table').querySelector('.corner').textContent = SC().lowWins ? t('Menos vence') : t('Mais vence'); updateTotals(); }
   }));
   $('score-go').addEventListener('click', () => { SC().ready = true; save(); pushedSub = true; go('scoretable'); });
   $('score-adjust').addEventListener('click', () => goBack('score'));
@@ -3186,19 +3914,19 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     $('st-sub').textContent = plural(P.length, 'jogador', 'jogadores');
     $('score-table').classList.toggle('many', P.length >= 5); // 5 ou 6 colunas: campos mais estreitos
     const row = (type, i, label) => `<tr class="${type === 'n' ? 'pen' : ''}">
-      <th class="rowlab" scope="row"><input class="lab-input" type="text" maxlength="24" autocomplete="off" data-type="${type}" data-i="${i}" value="${esc(label)}" aria-label="Nome do campo ${esc(label)}"></th>
+      <th class="rowlab" scope="row"><input class="lab-input" type="text" maxlength="24" autocomplete="off" data-type="${type}" data-i="${i}" value="${esc(label)}" aria-label="${t('Nome do campo {x}', { x: esc(label) })}"></th>
       ${P.map((_, j) => {
         const k = `${type}${i}:${j}`, v = sc.vals[k];
         return `<td><input class="cell" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" placeholder="0" data-k="${k}" value="${v === undefined ? '' : v}" aria-label="${esc(label)}, ${esc(playerName(j))}"></td>`;
       }).join('')}</tr>`;
     $('score-table').innerHTML =
       `<colgroup><col class="lab">${P.map(() => '<col>').join('')}</colgroup>` +
-      `<thead><tr><th class="corner" scope="col">${sc.lowWins ? 'Menos vence' : 'Mais vence'}</th>${P.map((pl, j) =>
+      `<thead><tr><th class="corner" scope="col">${sc.lowWins ? t('Menos vence') : t('Mais vence')}</th>${P.map((pl, j) =>
         `<th scope="col" data-head="${j}" style="--pc:${pl.color}"><span class="dot" style="background:${pl.color}"></span><span class="pname">${esc(playerName(j))}</span></th>`).join('')}</tr></thead>` +
       `<tbody>${sc.pv.map((n, i) => row('p', i, n)).join('')}` +
-      (sc.pen.length ? `<tr class="divider"><th colspan="${P.length + 1}">Penalidades · descontam do total</th></tr>${sc.pen.map((n, i) => row('n', i, n)).join('')}` : '') +
+      (sc.pen.length ? `<tr class="divider"><th colspan="${P.length + 1}">${t('Penalidades · descontam do total')}</th></tr>${sc.pen.map((n, i) => row('n', i, n)).join('')}` : '') +
       `</tbody><tfoot><tr class="total"><th scope="row">Total</th>${P.map((pl, j) => `<td data-total="${j}" style="--pc:${pl.color}">0</td>`).join('')}</tr>` +
-      `<tr class="rank"><th scope="row">Posição</th>${P.map((_, j) => `<td data-rank="${j}">–</td>`).join('')}</tr></tfoot>`;
+      `<tr class="rank"><th scope="row">${t('Posição')}</th>${P.map((_, j) => `<td data-rank="${j}">–</td>`).join('')}</tr></tfoot>`;
     updateTotals();
   }
   function scoreTotals() {
@@ -3223,7 +3951,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       td.classList.toggle('lead', lead);
       table.querySelector(`[data-head="${j}"]`).classList.toggle('lead', lead);
       const rk = table.querySelector(`[data-rank="${j}"]`);
-      rk.innerHTML = show ? (lead ? CROWN : '') + `${rank[j]}º` : '–';
+      rk.innerHTML = show ? (lead ? CROWN : '') + ordinal(rank[j]) : '–';
       rk.classList.toggle('lead', lead);
     });
   }
@@ -3246,7 +3974,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     const el = e.target;
     if (!el.classList.contains('lab-input') || el.value.trim()) return;
     const i = Number(el.dataset.i), isPv = el.dataset.type === 'p';
-    el.value = isPv ? 'PV ' + (i + 1) : 'Penalidade ' + (i + 1);
+    el.value = isPv ? pvLabel(i) : penLabel(i);
     (isPv ? SC().pv : SC().pen)[i] = el.value;
     save();
   });
@@ -3263,12 +3991,12 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   $('score-clear').addEventListener('click', () => {
     const btn = $('score-clear');
     if (!btn.classList.contains('confirm')) {
-      btn.classList.add('confirm'); btn.textContent = 'Toque de novo para zerar';
-      clearTimer = setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = 'Zerar pontos'; }, 3000);
+      btn.classList.add('confirm'); btn.textContent = t('Toque de novo para zerar');
+      clearTimer = setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = t('Zerar pontos'); }, 3000);
       return;
     }
     clearTimeout(clearTimer);
-    btn.classList.remove('confirm'); btn.textContent = 'Zerar pontos';
+    btn.classList.remove('confirm'); btn.textContent = t('Zerar pontos');
     SC().vals = {}; save(); renderScoreTable();
   });
 
@@ -3281,13 +4009,13 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     closeColorPop();
     const current = players[idx].color;
     const owner = {};
-    players.forEach((pl, k) => { if (k !== idx) owner[pl.color] = 'J' + (k + 1); });
-    colorPop.innerHTML = `<h4>Cor do Jogador ${idx + 1}</h4>
-      <div class="color-list" role="listbox" aria-label="Cores para o Jogador ${idx + 1}">${DICE_COLORS.map(c => `
+    players.forEach((pl, k) => { if (k !== idx) owner[pl.color] = t('J') + (k + 1); });
+    colorPop.innerHTML = `<h4>${t('Cor do Jogador {n}', { n: idx + 1 })}</h4>
+      <div class="color-list" role="listbox" aria-label="${t('Cores para o Jogador {n}', { n: idx + 1 })}">${DICE_COLORS.map(c => `
         <button type="button" class="color-opt" role="option" data-c="${c}" aria-selected="${c === current}">
           <span class="sw" style="background:${c};color:${readableOn(c)}">${c === current ? '✓' : ''}</span>${COLOR_NAMES[c]}${owner[c] ? `<small>${owner[c]}</small>` : ''}
         </button>`).join('')}</div>
-      ${Object.keys(owner).length ? '<p>Escolher uma cor em uso troca as cores entre os jogadores.</p>' : ''}`;
+      ${Object.keys(owner).length ? `<p>${t('Escolher uma cor em uso troca as cores entre os jogadores.')}</p>` : ''}`;
     colorPop.hidden = false;
     // abre logo abaixo da bolinha; se não couber, abre acima
     const r = anchor.getBoundingClientRect(), pw = colorPop.offsetWidth, ph = colorPop.offsetHeight;
@@ -3413,39 +4141,39 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     $('face-chips').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.faces) === faces)));
     $('players').innerHTML = players.map((p, i) => `
       <div class="player-row" data-i="${i}">
-        <button type="button" class="swatch" style="background:${p.color}" aria-haspopup="listbox" aria-expanded="false" aria-label="Cor do Jogador ${i + 1}: ${COLOR_NAMES[p.color]}"></button>
+        <button type="button" class="swatch" style="background:${p.color}" aria-haspopup="listbox" aria-expanded="false" aria-label="${t('Cor do Jogador {n}: {c}', { n: i + 1, c: COLOR_NAMES[p.color] })}"></button>
         <div class="player-info">
-          <b>Jogador ${i + 1}</b>
-          <div class="pill-group stepper" role="group" aria-label="Dados do Jogador ${i + 1}">
-            <button type="button" class="qty-dec" aria-label="Menos dados para o Jogador ${i + 1}" ${p.qty <= 1 ? 'disabled' : ''}>−</button>
+          <b>${t('Jogador {n}', { n: i + 1 })}</b>
+          <div class="pill-group stepper" role="group" aria-label="${t('Dados do Jogador {n}', { n: i + 1 })}">
+            <button type="button" class="qty-dec" aria-label="${t('Menos dados para o Jogador {n}', { n: i + 1 })}" ${p.qty <= 1 ? 'disabled' : ''}>−</button>
             <output aria-live="polite">${plural(p.qty, 'dado', 'dados')}</output>
-            <button type="button" class="qty-inc" aria-label="Mais dados para o Jogador ${i + 1}" ${p.qty >= MAX_QTY ? 'disabled' : ''}>+</button>
+            <button type="button" class="qty-inc" aria-label="${t('Mais dados para o Jogador {n}', { n: i + 1 })}" ${p.qty >= MAX_QTY ? 'disabled' : ''}>+</button>
           </div>
         </div>
         <span class="mini" aria-hidden="true">${dieSvg(faces, faces, p.color)}</span>
-        ${players.length > 1 ? `<button type="button" class="remove" aria-label="Remover Jogador ${i + 1}">×</button>` : ''}
+        ${players.length > 1 ? `<button type="button" class="remove" aria-label="${t('Remover Jogador {n}', { n: i + 1 })}">×</button>` : ''}
       </div>`).join('');
     $('add-player').disabled = players.length >= MAX_PLAYERS;
-    $('dice-go').textContent = `Ir para a mesa · d${faces}`;
+    $('dice-go').textContent = `${t('Ir para a mesa')} · d${faces}`;
   }
 
   function dieSize(qty) { return qty <= 3 ? '5rem' : qty <= 6 ? '4.1rem' : '3.4rem'; }
   function sumHtml(i) {
     const r = rolls[i];
-    if (!r) return 'Ainda não rolou';
-    return r.length > 1 ? `Soma <b>${r.reduce((a, b) => a + b, 0)}</b>` : '';
+    if (!r) return t('Ainda não rolou');
+    return r.length > 1 ? `${t('Soma')} <b>${r.reduce((a, b) => a + b, 0)}</b>` : '';
   }
   function renderRoll() {
     const { faces, players } = D();
     $('roll-title').textContent = `d${faces}`;
-    $('roll-sub').textContent = players.length === 1 ? '1 jogador' : `${players.length} jogadores`;
+    $('roll-sub').textContent = plural(players.length, 'jogador', 'jogadores');
     $('roll-list').innerHTML = players.map((p, i) => {
       const vals = rolls[i] || Array(p.qty).fill(null);
       return `<section class="roll-card" data-player="${i}" style="--pc:${p.color};--pc-ink:${readableOn(p.color)};--ds:${dieSize(p.qty)}">
         <div class="roll-card-head">
-          <span class="who">Jogador ${i + 1}</span>
+          <span class="who">${t('Jogador {n}', { n: i + 1 })}</span>
           <span class="sum" aria-live="polite">${sumHtml(i)}</span>
-          <button type="button" class="roll-btn" data-roll="${i}">Rolada</button>
+          <button type="button" class="roll-btn" data-roll="${i}">${t('Rolada')}</button>
         </div>
         <div class="dice-row">${vals.map(v => `<span class="die">${dieSvg(faces, v, p.color)}</span>`).join('')}</div>
       </section>`;
@@ -3517,14 +4245,14 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       <rect x="37" y="44" width="26" height="46" rx="4" fill="#f3e6c8"/><rect x="48.5" y="36" width="3" height="9" rx="1.5" fill="#2a211a"/>
       <path d="M50 8 C58 20 61 27 58 33 C56 37 44 37 42 33 C39 27 42 20 50 8 Z" fill="#ff9a2a"/><path d="M50 20 C54 26 55 29 53 32 C52 34 48 34 47 32 C45 29 46 26 50 20 Z" fill="#fff0a8"/></svg>`
   };
-  $('lp-gauges').innerHTML = LP_GAUGES.map(gg => `<button type="button" class="chip" data-gauge="${gg.id}" aria-pressed="false">${LP_GAUGE_PREVIEW[gg.id]}<span>${gg.name}</span></button>`).join('');
+  $('lp-gauges').innerHTML = LP_GAUGES.map(gg => `<button type="button" class="chip" data-gauge="${gg.id}" aria-pressed="false">${LP_GAUGE_PREVIEW[gg.id]}${i18nSpan(gg.pt_name)}</button>`).join('');
   $('lp-gauges').addEventListener('click', e => {
     const b = e.target.closest('.chip');
     if (!b) return;
     LP().gauge = b.dataset.gauge; save(); renderLpSetup();
   });
 
-  $('lp-presets').innerHTML = LP_PRESETS.map(v => `<button type="button" class="preset" data-life="${v}"><b>${v}</b><small>de vida</small></button>`).join('');
+  $('lp-presets').innerHTML = LP_PRESETS.map(v => `<button type="button" class="preset" data-life="${v}"><b>${v}</b><small>${i18nSpan('de vida')}</small></button>`).join('');
   $('lp-presets').addEventListener('click', e => {
     const b = e.target.closest('.preset');
     if (b) lpStart(Number(b.dataset.life));
@@ -3533,7 +4261,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     e.preventDefault();
     const raw = $('lp-custom').value.trim(), v = Number(raw), err = $('lp-error');
     if (!raw || !Number.isInteger(v) || v < 1 || v > LP_MAX) {
-      err.textContent = `Escreva um número inteiro de 1 a ${LP_MAX}.`; err.hidden = false; return;
+      err.textContent = t('Escreva um número inteiro de 1 a {n}.', { n: LP_MAX }); err.hidden = false; return;
     }
     err.hidden = true;
     lpStart(v);
@@ -3554,7 +4282,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     $('lp-error').hidden = true;
     const g = L.game, resume = $('lp-resume');
     resume.hidden = !g;
-    if (g) resume.textContent = `Continuar partida · ${plural(g.lives.length, 'jogador', 'jogadores')} · ${g.start} de vida`;
+    if (g) resume.textContent = `${t('Continuar partida')} · ${plural(g.lives.length, 'jogador', 'jogadores')} · ${t('{n} de vida', { n: g.start })}`;
   }
 
   function lpStart(life) {
@@ -3708,15 +4436,15 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   }
 
   function lpCardHtml(i, v, rot, kind) {
-    const c = lpColor(i), who = `Jogador ${i + 1}`, text = lpFmt(v);
+    const c = lpColor(i), who = t('Jogador {n}', { n: i + 1 }), text = lpFmt(v);
     const bar = kind === 'barra' ? '<div class="g-bar" aria-hidden="true"><span class="b-trail"></span><span class="b-main"></span><span class="b-shine"></span></div>' : '';
     return `<div class="lp-card${text.length > 2 ? ' long' : ''}${v <= 0 ? ' out' : ''}" data-i="${i}" data-gauge="${kind}" role="group" aria-label="${who}" style="--pc:${c};--pc-ink:${readableOn(c)}">
       <div class="lp-face" data-rot="${rot}" style="--rot:${rot}deg">
         ${lpGaugeHtml(kind)}
         <span class="lp-flash" aria-hidden="true"></span>
-        <span class="lp-who" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#meeple" fill="${c}"/></svg>J${i + 1}</span>
-        <button type="button" class="lp-btn lp-dec" data-d="-1" aria-label="Tirar 1 de vida do ${who}"><span class="pm">${PM_SVG('M5 12h14')}</span></button>
-        <button type="button" class="lp-btn lp-inc" data-d="1" aria-label="Dar 1 de vida ao ${who}"><span class="pm">${PM_SVG('M5 12h14M12 5v14')}</span></button>
+        <span class="lp-who" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#meeple" fill="${c}"/></svg>${t('J')}${i + 1}</span>
+        <button type="button" class="lp-btn lp-dec" data-d="-1" aria-label="${t('Tirar 1 de vida do {w}', { w: who })}"><span class="pm">${PM_SVG('M5 12h14')}</span></button>
+        <button type="button" class="lp-btn lp-inc" data-d="1" aria-label="${t('Dar 1 de vida ao {w}', { w: who })}"><span class="pm">${PM_SVG('M5 12h14M12 5v14')}</span></button>
         <div class="lp-num">${bar}<output class="lp-val" aria-live="polite">${text}</output><span class="lp-delta" aria-hidden="true"></span></div>
       </div>
     </div>`;
@@ -3728,12 +4456,12 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     lpClearDeltas();
     lpResetConfirm(false);
     lpKey = arr.key;
-    $('lp-info').textContent = `${plural(n, 'jogador', 'jogadores')} · ${g.start} de vida`;
+    $('lp-info').textContent = `${plural(n, 'jogador', 'jogadores')} · ${t('{n} de vida', { n: g.start })}`;
     grid.className = 'lp-grid ' + arr.mode;
     grid.style.gridTemplateColumns = grid.style.gridTemplateRows = '';
     const hub = `<div class="lp-hubs">
-      <button type="button" class="lp-hub" aria-label="Menu do LP" aria-haspopup="dialog"><span class="logo" aria-hidden="true"></span></button>
-      <button type="button" class="lp-turn" aria-label="Girar os painéis 90°" aria-pressed="${LP().turn}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.6" y="6.4" width="6.8" height="11.2" rx="1.6" transform="rotate(-45 12 12)"/><path d="M3.6 10.2A8.6 8.6 0 0 1 10.4 3.5"/><path d="M8 2.6l2.4.9-.8 2.4"/><path d="M20.4 13.8a8.6 8.6 0 0 1-6.8 6.7"/><path d="M16 21.4l-2.4-.9.8-2.4"/></svg></button>
+      <button type="button" class="lp-hub" aria-label="${t('Menu do LP')}" aria-haspopup="dialog"><span class="logo" aria-hidden="true"></span></button>
+      <button type="button" class="lp-turn" aria-label="${t('Girar os painéis 90°')}" aria-pressed="${LP().turn}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.6" y="6.4" width="6.8" height="11.2" rx="1.6" transform="rotate(-45 12 12)"/><path d="M3.6 10.2A8.6 8.6 0 0 1 10.4 3.5"/><path d="M8 2.6l2.4.9-.8 2.4"/><path d="M20.4 13.8a8.6 8.6 0 0 1-6.8 6.7"/><path d="M16 21.4l-2.4-.9.8-2.4"/></svg></button>
     </div>`;
     const kind = LP().gauge;
     grid.innerHTML = (arr.mode === 'flat'
@@ -3829,7 +4557,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   function lpResetConfirm(on) {
     clearTimeout(lpResetTimer);
     $('lp-reset').classList.toggle('confirm', on);
-    $('lp-reset-label').textContent = on ? 'Toque de novo' : 'Reiniciar';
+    $('lp-reset-label').textContent = on ? t('Toque de novo') : t('Reiniciar');
     if (on) lpResetTimer = setTimeout(() => lpResetConfirm(false), 3000);
   }
   $('lp-reset').addEventListener('click', () => {
@@ -3864,13 +4592,17 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   function releaseAwake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
 
   // banco de palavras (palavras.json): carregado na primeira vez e guardado para usar sem internet
-  let WORDS = null, wordsLoading = null;
+  // um banco por idioma: palavras.json (português) e palavras-en.json (inglês)
+  const WORDS_FILE = { pt: 'palavras.json', en: 'palavras-en.json' };
+  const WORDS_BY = {}, WORDS_LOADING = {};
+  const curWords = () => WORDS_BY[LANG] || null;
   function loadWords() {
-    if (WORDS) return Promise.resolve(WORDS);
-    return wordsLoading || (wordsLoading = fetch('palavras.json')
+    const lang = LANG;
+    if (WORDS_BY[lang]) return Promise.resolve(WORDS_BY[lang]);
+    return WORDS_LOADING[lang] || (WORDS_LOADING[lang] = fetch(WORDS_FILE[lang])
       .then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
-      .then(d => { const m = {}; (d.categorias || []).forEach(c => { if (Array.isArray(c.palavras) && c.palavras.length) m[c.id] = c.palavras; }); WORDS = m; return m; })
-      .catch(() => { wordsLoading = null; return null; }));
+      .then(d => { const m = {}; (d.categorias || []).forEach(c => { if (Array.isArray(c.palavras) && c.palavras.length) m[c.id] = c.palavras; }); WORDS_BY[lang] = m; return m; })
+      .catch(() => { WORDS_LOADING[lang] = null; return null; }));
   }
 
   // Cada categoria é um baralho embaralhado: as palavras só se repetem depois que o baralho acaba.
@@ -3886,19 +4618,20 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     for (let i = n - 1; i > 0; i--) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; const j = Math.floor(x / 4294967296 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  const deckKey = id => LANG === 'pt' ? id : LANG + ':' + id; // baralhos separados por idioma
   function drawWord(id, used) {
-    const list = WORDS[id], n = list.length;
-    let d = decks[id];
-    if (!d || d.n !== n || !(d.pos >= 0)) d = decks[id] = { seed: newSeed(), pos: 0, n };
-    for (let t = 0; t <= n; t++) {
+    const list = curWords()[id], n = list.length, key = deckKey(id);
+    let d = decks[key];
+    if (!d || d.n !== n || !(d.pos >= 0)) d = decks[key] = { seed: newSeed(), pos: 0, n };
+    for (let k = 0; k <= n; k++) {
       if (d.pos >= n) { d.seed = newSeed(); d.pos = 0; }
-      if (!deckCache[id] || deckCache[id].seed !== d.seed) deckCache[id] = { seed: d.seed, order: deckOrder(n, d.seed) };
-      const w = list[deckCache[id].order[d.pos++]];
+      if (!deckCache[key] || deckCache[key].seed !== d.seed) deckCache[key] = { seed: d.seed, order: deckOrder(n, d.seed) };
+      const w = list[deckCache[key].order[d.pos++]];
       if (!used.has(w)) return w;
     }
     return list[rand(n)];
   }
-  const wordPool = () => WS().cats.filter(id => WORDS && WORDS[id]);
+  const wordPool = () => { const wb = curWords(); return WS().cats.filter(id => wb && wb[id]); };
   function makeCard() {
     const w = WS(), pool = wordPool(), used = new Set(), out = [];
     for (let i = 0; i < w.count; i++) {
@@ -3913,26 +4646,26 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
   // escolha
   $('wc-count').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip" data-n="${n}" aria-pressed="false">${n}</button>`).join('')
-    + '<button type="button" class="chip" data-n="more" aria-pressed="false" aria-label="Mais de 6 palavras">+</button>';
-  $('wc-cats').innerHTML = WORD_CATS.map(c => `<button type="button" class="chip${c.id === 'adulto' ? ' adult' : ''}" data-cat="${c.id}" aria-pressed="false">${c.name}</button>`).join('');
+    + '<button type="button" class="chip" data-n="more" aria-pressed="false">+</button>';
+  $('wc-cats').innerHTML = WORD_CATS.map(c => `<button type="button" class="chip${c.id === 'adulto' ? ' adult' : ''}" data-cat="${c.id}" aria-pressed="false">${i18nSpan(c.pt_name)}</button>`).join('');
   let adultArmed = 0;
   function disarmAdult() { clearTimeout(adultArmed); adultArmed = 0; $('wc-adult-note').hidden = true; $('wc-cats').querySelector('[data-cat="adulto"]').classList.remove('confirm'); }
-  function setWordsTool(t) {
-    WS().tool = t; save();
-    document.querySelectorAll('#words-tool button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wtool === t)));
-    $('gen-panel').hidden = t !== 'gen';
-    $('sign-panel').hidden = t !== 'sign';
-    $('words-sub').textContent = WORDS_SUB[t];
+  function setWordsTool(tool) {
+    WS().tool = tool; save();
+    document.querySelectorAll('#words-tool button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wtool === tool)));
+    $('gen-panel').hidden = tool !== 'gen';
+    $('sign-panel').hidden = tool !== 'sign';
+    $('words-sub').textContent = t(WORDS_SUB[tool]);
   }
   function renderWordLines() {
     const w = WS(), wrap = $('wc-lines');
     wrap.hidden = w.mode !== 'line';
-    $('wc-mode-note').textContent = w.mode === 'line' ? 'Escolha a categoria de cada palavra. "Qualquer" sorteia entre as marcadas.' : 'Cada palavra vem de qualquer categoria marcada.';
+    $('wc-mode-note').textContent = w.mode === 'line' ? t('Escolha a categoria de cada palavra. "Qualquer" sorteia entre as marcadas.') : t('Cada palavra vem de qualquer categoria marcada.');
     if (w.mode !== 'line') { wrap.innerHTML = ''; return; }
-    const opts = [['any', 'Qualquer'], ...w.cats.map(id => [id, WCAT[id].name])];
+    const opts = [['any', t('Qualquer')], ...w.cats.map(id => [id, WCAT[id].name])];
     wrap.innerHTML = Array.from({ length: w.count }, (_, i) => {
       const v = w.cats.includes(w.lines[i]) ? w.lines[i] : 'any';
-      return `<label class="wc-line"><span>Palavra ${i + 1}</span><select data-line="${i}">${opts.map(([id, n]) => `<option value="${id}"${id === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+      return `<label class="wc-line"><span>${t('Palavra {n}', { n: i + 1 })}</span><select data-line="${i}">${opts.map(([id, n]) => `<option value="${id}"${id === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
     }).join('');
   }
   function renderWordsSetup() {
@@ -3941,10 +4674,10 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     $('wc-count').querySelectorAll('.chip').forEach(b => {
       const more = b.dataset.n === 'more';
       b.setAttribute('aria-pressed', String(more ? w.count > 6 : Number(b.dataset.n) === w.count));
-      if (more) b.textContent = w.count > 6 ? String(w.count) : '+';
+      if (more) { b.textContent = w.count > 6 ? String(w.count) : '+'; b.setAttribute('aria-label', t('Mais de 6 palavras')); }
     });
     $('wc-more').hidden = w.count <= 6;
-    $('wc-val').textContent = `${w.count} palavras`;
+    $('wc-val').textContent = plural(w.count, 'palavra', 'palavras');
     $('wc-dec').disabled = w.count <= 7;
     $('wc-inc').disabled = w.count >= WORDS_MAX;
     $('wc-cats').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(w.cats.includes(b.dataset.cat))));
@@ -3986,11 +4719,11 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   });
   function wordsError(msg) { const el = $('wc-error'); el.textContent = msg; el.hidden = !msg; }
   $('wc-go').addEventListener('click', () => {
-    if (!WS().cats.length) { wordsError('Marque pelo menos uma categoria.'); return; }
+    if (!WS().cats.length) { wordsError(t('Marque pelo menos uma categoria.')); return; }
     wordsError('');
     loadWords().then(ok => {
-      if (!ok) { wordsError('Não deu para carregar as palavras. Confira a internet e tente de novo.'); return; }
-      if (!wordPool().length) { wordsError('Marque pelo menos uma categoria.'); return; }
+      if (!ok) { wordsError(t('Não deu para carregar as palavras. Confira a internet e tente de novo.')); return; }
+      if (!wordPool().length) { wordsError(t('Marque pelo menos uma categoria.')); return; }
       newCard(false);
       pushedSub = true; go('wordcard');
     });
@@ -3998,6 +4731,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
   // carta
   let wordCard = null, cardDown = false;
+  onLangChange.push(() => { wordCard = null; }); // a próxima carta já sai no idioma novo
   function newCard(deal) {
     wordCard = makeCard();
     cardDown = WS().facedown;
@@ -4006,9 +4740,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   function applyCardFace() {
     const down = WS().facedown;
     $('wcard').classList.toggle('is-down', cardDown);
-    $('wcard').setAttribute('aria-label', cardDown ? 'Carta virada. Toque para ver as palavras.' : 'Carta de palavras');
+    $('wcard').setAttribute('aria-label', cardDown ? t('Carta virada. Toque para ver as palavras.') : t('Carta de palavras'));
     $('wcard-facedown').setAttribute('aria-pressed', String(down));
-    $('wcard-hint').textContent = !down ? '' : cardDown ? 'Toque na carta para ver as palavras.' : 'Toque na carta para virar de novo.';
+    $('wcard-hint').textContent = !down ? '' : cardDown ? t('Toque na carta para ver as palavras.') : t('Toque na carta para virar de novo.');
   }
   function renderWordCard() {
     if (!wordCard) { // aberta direto pelo endereço: sorteia uma carta
@@ -4020,12 +4754,12 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       return;
     }
     const w = WS();
-    $('wcard-sub').textContent = `${wordCard.length} ${wordCard.length === 1 ? 'palavra' : 'palavras'}`;
-    $('wcard-mode').textContent = w.mode === 'line' ? 'Uma por linha' : 'Tudo misturado';
+    $('wcard-sub').textContent = plural(wordCard.length, 'palavra', 'palavras');
+    $('wcard-mode').textContent = w.mode === 'line' ? t('Uma por linha') : t('Tudo misturado');
     $('wcard-list').innerHTML = wordCard.map((c, i) => `<li><span class="wn">${i + 1}</span><b>${esc(c.word)}</b><small class="wt" style="--tc:${WCAT[c.id].color}">${WCAT[c.id].short}</small></li>`).join('');
     applyCardFace();
   }
-  $('wcard-new').addEventListener('click', () => { if (!WORDS || !wordPool().length) return; newCard(true); renderWordCard(); buzz(15); });
+  $('wcard-new').addEventListener('click', () => { if (!curWords() || !wordPool().length) return; newCard(true); renderWordCard(); buzz(15); });
   function flipCard() { if (!WS().facedown) return; cardDown = !cardDown; applyCardFace(); buzz(10); }
   $('wcard').addEventListener('click', flipCard);
   $('wcard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } });
@@ -4038,9 +4772,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   $('sign-input').addEventListener('input', () => signError(''));
   $('sign-form').addEventListener('submit', e => {
     e.preventDefault();
-    const t = $('sign-input').value.trim().replace(/\s+/g, ' ');
-    if (!t) { signError('Escreva uma palavra primeiro.'); return; }
-    WS().sign = t; save();
+    const txt = $('sign-input').value.trim().replace(/\s+/g, ' ');
+    if (!txt) { signError(t('Escreva uma palavra primeiro.')); return; }
+    WS().sign = txt; save();
     $('sign-input').blur();
     pushedSub = true; go('wordsign');
   });
@@ -4057,7 +4791,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   }
   function applySign() {
     $('sign').classList.toggle('is-shown', signShown);
-    $('sign-hint').textContent = signShown ? 'Toque para cobrir' : 'Toque para revelar';
+    $('sign-hint').textContent = signShown ? t('Toque para cobrir') : t('Toque para revelar');
   }
   function renderSign() {
     const t = WS().sign;
@@ -4079,6 +4813,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   // ---------- início ----------
   function start(data) {
     load(data);
+    applyLang(settings.lang);
     renderSettings();
     resize();
     updateHud();
