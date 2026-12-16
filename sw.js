@@ -8,7 +8,9 @@ const APP_FILES = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/logo.png'
+  './icons/logo.png',
+  './sons/galo.mp3',
+  './sons/fichas.mp3'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

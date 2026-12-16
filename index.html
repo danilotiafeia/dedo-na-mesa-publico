@@ -2402,7 +2402,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
         [N.G4, N.B4, N.D5].forEach(f => tone(ctx, out, t + 1.2, f, { type: 'sawtooth', vol: .07, a: .01, h: .08, r: .05, lp: 2400 }));
         [N.C5, N.E5, N.G5, N.C6].forEach(f => tone(ctx, out, t + 1.38, f, { type: 'sawtooth', vol: .065, a: .02, h: .75, r: .5, lp: 1200, lpTo: 3000, q: 2, vib: [5.5, 4] }));
       },
-      // fichas batendo na pilha e a caixa registradora: "ka-ching!"
+      // reserva do Pôquer (o normal é a gravação sons/fichas.mp3): fichas batendo e a caixa registradora
       poquer(ctx, out, t) {
         [0, .13, .24, .33, .41, .48, .54, .59, .64, .68, .72, .76].forEach((d, i) => {
           const s = t + d, v = .32 + (i % 3) * .05;
@@ -2414,7 +2414,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
         bell(ctx, out, t + 1.18, [[2093, .2, 1.3], [2637, .14, 1.1], [3136, .1, .9], [4186, .05, .7]]);
         bell(ctx, out, t + 1.32, [[2349, .12, 1.2], [3520, .06, .9]]);
       },
-      // galo cantando ("có-có-ri-cóóó") e passarinhos do amanhecer
+      // reserva do Dia e noite (o normal é a gravação sons/galo.mp3): galo sintetizado e passarinhos
       dianoite(ctx, out, t) {
         // a altura vem de uma fonte constante que comanda as duas vozes (dente-de-serra e quadrada desafinada)
         const pitch = ctx.createConstantSource(), o = ctx.createOscillator(), o2 = ctx.createOscillator(), o2g = ctx.createGain();
@@ -2490,16 +2490,41 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const HG_SFX_GAIN = { classica: 1.35, madeira: .84, neon: 2.4, galaxia: .8, retro: .95, meeples: 1.9, poquer: 1.05, dianoite: .82, agua: 2.1, chope: .85, pizza: 1.2 };
   // <<< sons do fim da ampulheta
 
+  // Sons gravados (pasta sons/, já com o volume igualado aos outros). Enquanto o arquivo
+  // não carrega, ou se falhar, toca o som sintetizado do mesmo visual.
+  const HG_REC = { dianoite: 'sons/galo.mp3', poquer: 'sons/fichas.mp3' };
+  const recData = {}, recBuf = {};
+  function recLoad(skin) { // baixa o arquivo (não depende do áudio estar liberado)
+    const url = HG_REC[skin];
+    if (!url) return Promise.resolve(null);
+    return recData[skin] || (recData[skin] = fetch(url)
+      .then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)
+      .then(b => { if (!b) delete recData[skin]; return b; }));
+  }
+  function recDecode(skin) { // prepara o som no áudio do app (depois do primeiro toque)
+    if (recBuf[skin]) return Promise.resolve(recBuf[skin]);
+    return recLoad(skin).then(b => (!b || !audioCtx) ? null : new Promise(ok => {
+      try { audioCtx.decodeAudioData(b.slice(0), buf => { recBuf[skin] = buf; ok(buf); }, () => ok(null)); } catch (e) { ok(null); }
+    }));
+  }
+
   let alarmOut = null;
   function playAlarm(skin = settings.hgSkin) {
     try {
       if (!audioCtx) return;
       stopAlarm();
       const out = audioCtx.createGain();
-      out.gain.value = HG_SFX_GAIN[skin] ?? 1;
       out.connect(audioCtx.destination);
       alarmOut = out;
-      (HG_SFX[skin] || HG_SFX.classica)(audioCtx, out, audioCtx.currentTime + .03);
+      const synth = () => { out.gain.value = HG_SFX_GAIN[skin] ?? 1; (HG_SFX[skin] || HG_SFX.classica)(audioCtx, out, audioCtx.currentTime + .03); };
+      const rec = buf => { const src = audioCtx.createBufferSource(); src.buffer = buf; src.connect(out); src.start(audioCtx.currentTime + .02); };
+      if (!HG_REC[skin]) return synth();
+      if (recBuf[skin]) return rec(recBuf[skin]);
+      const t0 = performance.now();
+      recDecode(skin).then(buf => {
+        if (alarmOut !== out) return; // já parou ou outro som começou
+        if (buf && performance.now() - t0 < 700) rec(buf); else synth();
+      });
     } catch (e) {}
   }
   function stopAlarm() {
@@ -2528,6 +2553,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     artSkin = id;
     artEl._hg = {};
     artEl.innerHTML = art.svg('hgc-');
+    recLoad(id); // baixa já o som gravado deste visual, se houver
     clockEl.style.setProperty('--hg-op', art.op);
     clockEl.style.setProperty('--hg-flash', art.flash);
   }
@@ -2549,6 +2575,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   function clockStart() {
     if (clock.state !== 'ready') return;
     unlockAudio();
+    if (settings.alarm) recDecode(settings.hgSkin); // deixa o som gravado pronto antes do fim
     clock.state = 'running';
     clock.end = performance.now() + settings.timerSecs * 1000;
     clockEl.classList.add('is-running');
