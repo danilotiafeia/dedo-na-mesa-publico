@@ -256,6 +256,35 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 @keyframes dnrays{to{transform:rotate(360deg)}}
 #screen-clock.is-flowing .dn-drift{animation:dndrift 7s ease-in-out infinite alternate}
 @keyframes dndrift{to{transform:translateX(9px)}}
+/* Nocaute: lutador de um lado e contador do outro (deitado) ou embaixo (em pé) */
+#screen-clock.hg-side .clock-art{overflow:visible}
+#screen-clock.hg-side .clock-digits{color:#ffd23a;text-shadow:0 .06em 0 #b3261e,0 8px 28px rgba(0,0,0,.5)}
+#screen-clock.hg-side.is-low .clock-digits{color:#ff8a7a}
+@media (orientation: landscape){
+  #screen-clock.hg-side .clock-art{left:2%;right:auto;top:14%;width:50%;height:74%}
+  #screen-clock.hg-side .clock-center{position:absolute;left:52%;right:2%;top:12%;bottom:6%;align-content:center}
+  #screen-clock.hg-side .clock-digits{font-size:min(19vw,44vh)}
+  #screen-clock.hg-side .clock-digits.long{font-size:min(15vw,36vh)}
+}
+@media (orientation: portrait){
+  #screen-clock.hg-side .clock-art{top:11%;height:50%}
+  #screen-clock.hg-side .clock-center{position:absolute;left:0;right:0;top:60%;bottom:13%;align-content:center}
+  #screen-clock.hg-side .clock-digits{font-size:min(30vw,22vh)}
+  #screen-clock.hg-side .clock-digits.long{font-size:min(22vw,18vh)}
+}
+.nk-fighter,.nk-shake{transform-box:view-box;transform-origin:50px 85px}
+.nk-fighter{transition:transform .55s cubic-bezier(.55,0,.8,.2)}
+.nk-fighter.nk-st6{transform:translate(29px,-33px) rotate(-90deg) scale(.78)}
+#screen-clock .nk-st4 .nk-shake{animation:nkwob 1.5s ease-in-out infinite}
+#screen-clock .nk-st5 .nk-shake{--wob:6deg;animation:nkwob .95s ease-in-out infinite}
+@keyframes nkwob{0%,100%{transform:rotate(calc(var(--wob,2.5deg) * -1))}50%{transform:rotate(var(--wob,2.5deg))}}
+#screen-clock .clock-art.nk-hit .nk-shake{animation:nkhit .34s ease-out}
+@keyframes nkhit{20%{transform:translateX(-4px) rotate(-5deg)}45%{transform:translateX(3px) rotate(3deg)}70%{transform:translateX(-1.5px)}100%{transform:none}}
+.nk-pow{opacity:0;transform-box:fill-box;transform-origin:center}
+#screen-clock .clock-art.nk-hit .nk-pow{animation:nkpow .45s ease-out}
+@keyframes nkpow{0%{opacity:1;transform:scale(.5)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1)}}
+#screen-clock .nk-star{animation:nkorbit 1.5s linear infinite}
+@keyframes nkorbit{0%{transform:translate(13px,0)}12.5%{transform:translate(9.2px,2.6px)}25%{transform:translate(0,3.7px)}37.5%{transform:translate(-9.2px,2.6px)}50%{transform:translate(-13px,0)}62.5%{transform:translate(-9.2px,-2.6px)}75%{transform:translate(0,-3.7px)}87.5%{transform:translate(9.2px,-2.6px)}100%{transform:translate(13px,0)}}
 .chips.hg-skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
 .hg-skins .chip{min-width:0;padding:.5rem .1rem .45rem;font-size:.78rem;gap:.25rem;line-height:1.1;text-align:center}
 .hg-skins .chip svg{width:3.1rem;height:3.1rem}
@@ -266,10 +295,12 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 @keyframes hgin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
   #screen-clock .gx-tw,#screen-clock.is-flowing .nx-dash,#screen-clock.is-flowing .gx-dots,#screen-clock.is-flowing .aq-w1,#screen-clock.is-flowing .aq-w2,#screen-clock.is-flowing .aq-b,
-  #screen-clock.is-flowing .mp-fall,#screen-clock.is-flowing .rt-fall,#screen-clock.is-flowing .dn-rays,#screen-clock.is-flowing .dn-drift{animation:none}
+  #screen-clock.is-flowing .mp-fall,#screen-clock.is-flowing .rt-fall,#screen-clock.is-flowing .dn-rays,#screen-clock.is-flowing .dn-drift,
+  #screen-clock .nk-st4 .nk-shake,#screen-clock .nk-st5 .nk-shake,#screen-clock .clock-art.nk-hit .nk-shake,#screen-clock .nk-star{animation:none}
+  .nk-fighter{transition:none}
 }
 #screen-clock.is-ringing .clock-flash{animation:ringbg .5s steps(1,end) infinite}
-@keyframes ringbg{0%{opacity:.92}50%{opacity:0}100%{opacity:0}}
+@keyframes ringbg{0%{opacity:var(--hg-flash-op,.92)}50%{opacity:0}100%{opacity:0}}
 .clock-top{
   position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:calc(env(safe-area-inset-left) + 16px);right:calc(env(safe-area-inset-right) + 16px);
   display:flex;justify-content:space-between;align-items:center;gap:.6rem;z-index:2
@@ -1037,7 +1068,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const HG_SKINS = [
     { id: 'classica', name: 'Clássica' }, { id: 'madeira', name: 'Madeira' }, { id: 'neon', name: 'Neon' }, { id: 'galaxia', name: 'Galáxia' },
     { id: 'retro', name: 'Retrô' }, { id: 'meeples', name: 'Meeples' }, { id: 'poquer', name: 'Pôquer' }, { id: 'dianoite', name: 'Dia e noite' },
-    { id: 'agua', name: 'Água' }, { id: 'chope', name: 'Chope' }, { id: 'pizza', name: 'Pizza' }
+    { id: 'nocaute', name: 'Nocaute' }, { id: 'agua', name: 'Água' }, { id: 'chope', name: 'Chope' }, { id: 'pizza', name: 'Pizza' }
   ];
   const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MEEPLE_D = document.getElementById('meeple').getAttribute('d');
@@ -2166,6 +2197,57 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
           <path d="M25.5 87.5 H58.5" stroke="#e6f0f2" stroke-width=".8" opacity=".6"/>`;
       }
     },
+    nocaute: {
+      op: 1, flash: '#d11f1d', flashOp: .4, prev: .55, side: true, // pisca fraco para não esconder a queda
+      // 0 a 5: machucados que vão se somando ao longo do tempo; 6: nocauteado (fim)
+      stage: p => p >= 1 ? 6 : Math.min(5, Math.floor(p * 6)),
+      set: (root, p) => {
+        const st = HG_ART.nocaute.stage(p);
+        if (!hgOnce(root, 'k', st)) return;
+        hgAll(root, 'nk-x').forEach(el => { const [a, b] = el.dataset.st.split('-').map(Number); el.setAttribute('visibility', st >= a && st <= b ? 'visible' : 'hidden'); });
+        hgEl(root, 'nk-fighter').setAttribute('class', `nk-fighter nk-st${st}`);
+        hgEl(root, 'nk-stars').setAttribute('transform', st === 6 ? 'translate(31 38)' : 'translate(50 5)');
+      },
+      svg: k => {
+        const X = (st, inner) => `<g class="nk-x" data-st="${st}">${inner}</g>`;
+        const O = 'stroke="#14100a" stroke-linecap="round" stroke-linejoin="round"';
+        const eye = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.8" ry="3.2" fill="#fff" ${O} stroke-width=".8"/><circle cx="${x + .3}" cy="${y + .5}" r="1.4" fill="#14100a"/>`;
+        const spiral = (x, y) => `<path d="M${x} ${y} m-2.6 0 a2.6 2.6 0 1 1 5.2 0 a1.9 1.9 0 1 1 -3.8 0 a1.1 1.1 0 1 1 2.2 0" fill="none" ${O} stroke-width="1"/>`;
+        const xEye = (x, y) => `<path d="M${x - 2.2} ${y - 2.2} l4.4 4.4 m0 -4.4 l-4.4 4.4" fill="none" ${O} stroke-width="1.3"/>`;
+        const bump = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ff6b6b" ${O} stroke-width="1"/><ellipse cx="${x - r * .3}" cy="${y - r * .35}" rx="${r * .3}" ry="${r * .2}" fill="#fff" opacity=".75"/>`;
+        const glove = (x, flip) => `<g transform="translate(${x} 49) scale(${flip} 1)"><rect x="-2" y="-5.5" width="4" height="11" rx="1.5" fill="#f0f6f6" ${O} stroke-width=".9"/>
+          <circle cx="4.5" cy="0" r="7" fill="#2f63c9" ${O} stroke-width="1.1"/><ellipse cx="3" cy="-4.6" rx="3.2" ry="2" fill="#2f63c9" ${O} stroke-width=".9"/><ellipse cx="6.5" cy="-2.5" rx="2" ry="1.3" fill="#7fb0ff" opacity=".7"/></g>`;
+        const star = (i) => `<path class="nk-star" style="animation-delay:-${(i * .5).toFixed(2)}s" d="${starD(0, 0, 3)}" fill="#ffd23a" ${O} stroke-width=".5"/>`;
+        let burst = '';
+        for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, r = i % 2 ? 5 : 10; burst += `${i ? 'L' : 'M'}${(75 + r * Math.cos(a)).toFixed(2)} ${(16 + r * Math.sin(a)).toFixed(2)} `; }
+        return `<rect x="-300" y="85" width="700" height="300" fill="#262a33"/><path d="M-300 85 H400" stroke="#3a3f4b" stroke-width="1"/>
+          ${[[42, '#e8433a'], [55, '#f0f6f6'], [68, '#3c83db']].map(([y, c]) => `<path d="M2 ${y} H98" stroke="${c}" stroke-width="1.3" opacity=".45"/>`).join('')}
+          <rect x="0" y="34" width="3.4" height="51" rx="1" fill="#8a8f99" opacity=".7"/><rect x="96.6" y="34" width="3.4" height="51" rx="1" fill="#8a8f99" opacity=".7"/>
+          <ellipse cx="50" cy="86" rx="28" ry="3" fill="rgba(0,0,0,.35)"/>
+          <g class="nk-fighter nk-st0"><g class="nk-shake">
+            <path d="${MEEPLE_D}" transform="translate(10 8) scale(.8)" fill="#d11f1d" ${O} stroke-width="3"/>
+            ${X('3-6', '<ellipse cx="58" cy="58" rx="4" ry="3" fill="#5b2a86" opacity=".7"/>')}
+            ${X('4-6', '<ellipse cx="41" cy="67" rx="3.4" ry="2.6" fill="#5b2a86" opacity=".7"/><g transform="rotate(-8 30 50)"><rect x="26" y="46" width="7" height="7.5" rx="1" fill="#f0f6f6" ' + O + ' stroke-width=".7"/><path d="M27.5 48.5 H31.5 M27.5 51 H31.5" stroke="#b9b9b9" stroke-width=".6"/></g>')}
+            ${glove(17.5, -1)}${glove(82.5, 1)}
+            <circle cx="50" cy="23" r="14.5" fill="#d11f1d" ${O} stroke-width="2.4"/>
+            ${X('1-6', bump(59, 10.5, 4))}${X('4-6', bump(41.5, 10, 3.2))}
+            ${X('2-6', '<ellipse cx="55.7" cy="22.3" rx="4.6" ry="4.4" fill="#5b2a86" opacity=".9"/>')}
+            ${X('0-4', eye(44.5, 22))}${X('0-2', eye(55.5, 22))}
+            ${X('3-4', `<ellipse cx="55.5" cy="23" rx="2.8" ry="1.6" fill="#fff" ${O} stroke-width=".8"/><circle cx="55.8" cy="23.3" r="1.1" fill="#14100a"/><path d="M52.4 22.2 Q55.5 20.4 58.6 22.2" fill="none" ${O} stroke-width="1.1"/>`)}
+            ${X('5-5', spiral(44.5, 22) + spiral(55.5, 22))}${X('6-6', xEye(44.5, 22) + xEye(55.5, 22))}
+            ${X('0-1', `<path d="M40.5 17 L47.5 18.6 M59.5 17 L52.5 18.6" ${O} stroke-width="1.3"/>`)}
+            ${X('2-4', `<path d="M41 18.4 L47 16.6 M59 18.4 L53 16.6" ${O} stroke-width="1.3"/>`)}
+            ${X('0-0', `<path d="M45.5 28.5 Q50 31.8 54.5 28.5" fill="none" ${O} stroke-width="1.3"/>`)}
+            ${X('1-2', `<rect x="45.8" y="27.6" width="8.4" height="3.2" rx="1.2" fill="#fff" ${O} stroke-width="1"/><path d="M48.6 27.6 V30.8 M51.4 27.6 V30.8" stroke="#14100a" stroke-width=".6"/>`)}
+            ${X('3-4', `<path d="M45 30 Q47 27.4 50 28.7 Q53 27.4 55 30 Q50 33.2 45 30 Z" fill="#5a0f0f" ${O} stroke-width="1"/><rect x="48.4" y="28.5" width="1.7" height="1.5" fill="#fff"/>`)}
+            ${X('5-6', `<ellipse cx="50" cy="30" rx="2" ry="2.6" fill="#5a0f0f" ${O} stroke-width="1"/>`)}
+            ${X('1-3', `<path d="M65 14.5 Q67.6 18.4 65 19.6 Q62.4 18.4 65 14.5 Z" fill="#8fd3ff" ${O} stroke-width=".7"/>`)}
+            ${X('3-6', `<g transform="rotate(40 41.5 27.5)"><rect x="37.5" y="26" width="8" height="3" rx="1.2" fill="#f2d0a4" stroke="#8a5a2b" stroke-width=".6"/></g><g transform="rotate(-40 41.5 27.5)"><rect x="37.5" y="26" width="8" height="3" rx="1.2" fill="#f2d0a4" stroke="#8a5a2b" stroke-width=".6"/></g>`)}
+          </g></g>
+          ${X('5-6', `<g class="nk-stars" transform="translate(50 5)">${star(0)}${star(1)}${star(2)}</g>`)}
+          <path class="nk-pow" d="${burst}Z" fill="#ffd23a" ${O} stroke-width="1"/>`;
+      }
+    },
     pizza: {
       op: .34, flash: '#e8433a',
       set: (root, p) => {
@@ -2334,6 +2416,14 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       }
       return w;
     }
+    // soco: pancada grave, estalo e o ar sendo empurrado (força 1 = normal)
+    // (o corpo do som fica entre 200 e 1000 Hz, que é o que o alto-falante do celular toca bem)
+    function soco(ctx, out, t, k = 1) {
+      tone(ctx, out, t, 230 / Math.sqrt(k), { vol: .4 * k, a: .003, r: .16, to: 70, glide: .14 });
+      noise(ctx, out, t, { vol: .5 * k, a: .002, r: .08, f: 850, q: .9 });
+      noise(ctx, out, t, { vol: .3 * k, a: .002, r: .1, type: 'lowpass', f: 1800, fTo: 300 });
+      noise(ctx, out, t, { vol: .22, a: .001, r: .025, f: 2600, q: 1.5 });
+    }
     const N = { C3: 130.81, G3: 196, C4: 261.63, E4: 329.63, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, C7: 2093 };
 
     return {
@@ -2455,6 +2545,17 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
         [[2.0, 3600, 5200], [2.09, 3900, 5600], [2.4, 4200, 3400], [2.52, 3500, 5000], [2.62, 3800, 5400]]
           .forEach(([d, a, b]) => tone(ctx, out, t + d, a, { vol: .07, a: .005, h: .02, r: .04, to: b, glide: .07 }));
       },
+      // usado a cada novo machucado do Nocaute
+      soco,
+      // nocaute: soco forte, o lutador cai no chão e o gongo bate três vezes
+      nocaute(ctx, out, t) {
+        soco(ctx, out, t, 1.15);
+        tone(ctx, out, t + .42, 170, { vol: .5, a: .004, r: .3, to: 55, glide: .28 });
+        noise(ctx, out, t + .42, { vol: .45, a: .003, r: .22, f: 420, q: 1.2 });
+        tone(ctx, out, t + .6, 130, { vol: .25, a: .004, r: .2, to: 50, glide: .18 });
+        noise(ctx, out, t + .6, { vol: .2, a: .003, r: .12, f: 380, q: 1.2 });
+        [.95, 1.25, 1.55].forEach(d => bell(ctx, out, t + d, [[1180, .22, 1.1], [2950, .09, .7], [4600, .05, .45], [1790, .07, .8]]));
+      },
       // gotas pingando e bolhas
       agua(ctx, out, t) {
         const e = echo(ctx, out, .09, .25, .35);
@@ -2487,7 +2588,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       }
     };
   })();
-  const HG_SFX_GAIN = { classica: 1.35, madeira: .84, neon: 2.4, galaxia: .8, retro: .95, meeples: 1.9, poquer: 1.05, dianoite: .82, agua: 2.1, chope: .85, pizza: 1.2 };
+  const HG_SFX_GAIN = { classica: 1.35, madeira: .84, neon: 2.4, galaxia: .8, retro: .95, meeples: 1.9, poquer: 1.05, dianoite: .82, nocaute: 1.45, soco: 1.5, agua: 2.1, chope: .85, pizza: 1.2 };
   // <<< sons do fim da ampulheta
 
   // Sons gravados (pasta sons/, já com o volume igualado aos outros). Enquanto o arquivo
@@ -2555,15 +2656,37 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     artEl.innerHTML = art.svg('hgc-');
     recLoad(id); // baixa já o som gravado deste visual, se houver
     clockEl.style.setProperty('--hg-op', art.op);
+    clockEl.classList.toggle('hg-side', !!art.side);
     clockEl.style.setProperty('--hg-flash', art.flash);
+    clockEl.style.setProperty('--hg-flash-op', art.flashOp ?? .92);
   }
+  let artStage = -1;
   function setSand(p) {
-    if (artSkin) HG_ART[artSkin].set(artEl, clamp(p));
+    if (!artSkin) return;
+    const art = HG_ART[artSkin];
+    p = clamp(p);
+    art.set(artEl, p);
+    if (!art.stage) return;
+    const st = art.stage(p); // visuais por etapas (Nocaute): cada etapa nova com o relógio andando é uma pancada
+    if (st > artStage && artStage >= 0 && st < 6 && clock.state === 'running') hitFx();
+    artStage = st;
+  }
+  function hitFx() {
+    artEl.classList.remove('nk-hit'); void artEl.getBoundingClientRect(); artEl.classList.add('nk-hit');
+    buzz(35);
+    if (!settings.alarm || !audioCtx) return;
+    try {
+      const out = audioCtx.createGain();
+      out.gain.value = HG_SFX_GAIN.soco; out.connect(audioCtx.destination);
+      HG_SFX.soco(audioCtx, out, audioCtx.currentTime + .01);
+    } catch (e) {}
   }
   function clockReset() {
     stopAlarm();
     clock.state = 'ready';
     clockEl.classList.remove('is-running', 'is-ringing', 'is-low', 'is-flowing');
+    artEl.classList.remove('nk-hit');
+    artStage = -1;
     renderClockArt();
     setDigits(settings.timerSecs);
     setSand(0);
