@@ -1,5 +1,5 @@
 // Sorteador TF: guarda o app no celular para funcionar sem internet.
-const CACHE = 'sorteador-tf-v22';
+const CACHE = 'sorteador-tf-v23';
 const APP_FILES = [
   './',
   './index.html',

@@ -259,6 +259,11 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 .chips.hg-skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
 .hg-skins .chip{min-width:0;padding:.5rem .1rem .45rem;font-size:.78rem;gap:.25rem;line-height:1.1;text-align:center}
 .hg-skins .chip svg{width:3.1rem;height:3.1rem}
+.hg-skins .chip[hidden]{display:none}
+.hg-skins .hg-more{color:var(--muted)}
+.hg-skins .hg-more[aria-expanded="true"]{color:var(--ink)}
+.hg-skins .chip.hg-in{animation:hgin .22s ease-out both}
+@keyframes hgin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
   #screen-clock .gx-tw,#screen-clock.is-flowing .nx-dash,#screen-clock.is-flowing .gx-dots,#screen-clock.is-flowing .aq-w1,#screen-clock.is-flowing .aq-w2,#screen-clock.is-flowing .aq-b,
   #screen-clock.is-flowing .mp-fall,#screen-clock.is-flowing .rt-fall,#screen-clock.is-flowing .dn-rays,#screen-clock.is-flowing .dn-drift{animation:none}
@@ -2196,21 +2201,44 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     }
   };
 
-  // escolha do visual: prévia de cada um com a areia já andando um pouco
-  $('hg-skins').innerHTML = HG_SKINS.map(s => `<button type="button" class="chip" data-skin="${s.id}" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true">${HG_ART[s.id].svg('hgp-' + s.id + '-')}</svg><span>${s.name}</span></button>`).join('');
-  $('hg-skins').querySelectorAll('.chip').forEach(b => { const a = HG_ART[b.dataset.skin]; a.set(b.querySelector('svg'), a.prev ?? .35); });
+  // escolha do visual: prévia de cada um com a areia já andando um pouco.
+  // Fechado, mostra só 3 (o escolhido sempre entre eles) e o botão Mais; aberto, mostra todos.
+  const HG_SHOWN = 3;
+  let hgOpen = false;
+  $('hg-skins').innerHTML = HG_SKINS.map(s => `<button type="button" class="chip" data-skin="${s.id}" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true">${HG_ART[s.id].svg('hgp-' + s.id + '-')}</svg><span>${s.name}</span></button>`).join('')
+    + `<button type="button" class="chip hg-more" id="hg-more" aria-expanded="false"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="6" opacity=".35"/><path class="hg-more-v" d="M50 33 V67" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M33 50 H67" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg><span>Mais</span></button>`;
+  $('hg-skins').querySelectorAll('.chip[data-skin]').forEach(b => { const a = HG_ART[b.dataset.skin]; a.set(b.querySelector('svg'), a.prev ?? .35); });
   $('hg-skins').addEventListener('click', e => {
     const b = e.target.closest('.chip');
     if (!b) return;
-    settings.hgSkin = b.dataset.skin; save(); renderHgSkins();
+    if (b.id === 'hg-more') { hgOpen = !hgOpen; renderHgSkins(true); return; }
+    settings.hgSkin = b.dataset.skin; save();
+    hgOpen = false; renderHgSkins();
+    if (settings.alarm) { unlockAudio(); playAlarm(settings.hgSkin); } // toca o som do fim para conhecer
   });
-  function renderHgSkins() {
-    $('hg-skins').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skin === settings.hgSkin)));
+  function hgVisible() {
+    const ids = HG_SKINS.slice(0, HG_SHOWN).map(s => s.id);
+    if (!ids.includes(settings.hgSkin)) ids[HG_SHOWN - 1] = settings.hgSkin;
+    return ids;
+  }
+  function renderHgSkins(animate = false) {
+    const few = hgVisible();
+    $('hg-skins').querySelectorAll('.chip[data-skin]').forEach(b => {
+      const id = b.dataset.skin, extra = !few.includes(id);
+      b.setAttribute('aria-pressed', String(id === settings.hgSkin));
+      b.hidden = extra && !hgOpen;
+      b.classList.toggle('hg-in', animate && hgOpen && extra);
+    });
+    const more = $('hg-more');
+    more.setAttribute('aria-expanded', String(hgOpen));
+    more.querySelector('span').textContent = hgOpen ? 'Menos' : 'Mais';
+    more.querySelector('.hg-more-v').style.display = hgOpen ? 'none' : '';
+    more.setAttribute('aria-label', hgOpen ? 'Mostrar menos visuais' : `Mostrar mais ${HG_SKINS.length - HG_SHOWN} visuais`);
   }
 
   function renderTimerSetup() {
     setTimerMode(settings.timerMode);
-    renderHgSkins();
+    hgOpen = false; renderHgSkins();
     $('bomb-min').value = settings.bombMin;
     $('bomb-max').value = settings.bombMax;
     $('bomb-error').hidden = true;
@@ -2224,7 +2252,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   }
 
   // som do alarme (Web Audio, liberado no toque que inicia o relógio)
-  let audioCtx = null, alarmOsc = null;
+  let audioCtx = null;
   function unlockAudio() {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
@@ -2232,28 +2260,257 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
       if (audioCtx.state === 'suspended') audioCtx.resume();
     } catch (e) {}
   }
-  function playAlarm() {
+  // >>> sons do fim da ampulheta
+  // Um som para cada visual, todos sintetizados aqui mesmo (sem arquivos) e com no máximo 3 s.
+  // Cada som recebe (ctx, out, t): toca no contexto "ctx", ligado em "out", a partir do instante t.
+  const HG_SFX = (() => {
+    const noiseBufs = new WeakMap();
+    function noiseBuf(ctx) {
+      let b = noiseBufs.get(ctx);
+      if (!b) {
+        b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const d = b.getChannelData(0);
+        let s = 12345; // ruído sempre igual (sorteio simples com semente)
+        for (let i = 0; i < d.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] = s / 0x3fffffff - 1; }
+        noiseBufs.set(ctx, b);
+      }
+      return b;
+    }
+    // envelope: sobe até v em a, segura por h, cai em r
+    function env(g, t, v, a, h, r) {
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + a);
+      if (h > 0) g.gain.setValueAtTime(v, t + a + h);
+      g.gain.exponentialRampToValueAtTime(.0001, t + a + h + r);
+      return t + a + h + r;
+    }
+    // nota: o = { type, vol, a, h, r, to (glissando até), glide, vib: [ritmo, profundidade], wave (PeriodicWave), lp (filtro), lpTo }
+    function tone(ctx, out, t, f, o = {}) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      if (o.wave) osc.setPeriodicWave(o.wave); else osc.type = o.type || 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + (o.glide ?? (o.a ?? .01) + (o.h ?? 0) + (o.r ?? .2)));
+      if (o.vib) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg).connect(osc.frequency); l.start(t); l.stop(t + 3.2); }
+      const end = env(g, t, o.vol ?? .2, o.a ?? .01, o.h ?? 0, o.r ?? .2);
+      let node = osc;
+      if (o.lp) {
+        const f2 = ctx.createBiquadFilter(); f2.type = 'lowpass'; f2.Q.value = o.q ?? 1;
+        f2.frequency.setValueAtTime(o.lp, t);
+        if (o.lpTo) f2.frequency.exponentialRampToValueAtTime(o.lpTo, end);
+        node = node.connect(f2);
+      }
+      node.connect(g).connect(out);
+      osc.start(t); osc.stop(end + .05);
+      return osc;
+    }
+    // ruído filtrado: o = { vol, a, h, r, type, f, fTo, q }
+    function noise(ctx, out, t, o = {}) {
+      const src = ctx.createBufferSource(), g = ctx.createGain(), fl = ctx.createBiquadFilter();
+      src.buffer = noiseBuf(ctx); src.loop = true;
+      fl.type = o.type || 'bandpass'; fl.Q.value = o.q ?? 1;
+      fl.frequency.setValueAtTime(o.f ?? 1000, t);
+      const end = env(g, t, o.vol ?? .2, o.a ?? .005, o.h ?? 0, o.r ?? .1);
+      if (o.fTo) fl.frequency.exponentialRampToValueAtTime(o.fTo, end);
+      src.connect(fl).connect(g).connect(out);
+      src.start(t, (t * 7.3) % 1.5); src.stop(end + .05);
+    }
+    // sino ou vidro: parciais [frequência, volume, duração]
+    function bell(ctx, out, t, parts, a = .002) { parts.forEach(([f, v, d]) => tone(ctx, out, t, f, { vol: v, a, r: d })); }
+    // eco com realimentação
+    function echo(ctx, out, time, fb, wet = .5) {
+      const input = ctx.createGain(), d = ctx.createDelay(1), f = ctx.createGain(), w = ctx.createGain();
+      d.delayTime.value = time; f.gain.value = fb; w.gain.value = wet;
+      input.connect(out); input.connect(d); d.connect(f).connect(d); d.connect(w).connect(out);
+      return input;
+    }
+    // onda de pulso estreita (25%), o som dos videogames de 8 bits
+    const pulses = new WeakMap();
+    function pulse(ctx) {
+      let w = pulses.get(ctx);
+      if (!w) {
+        const n = 32, re = new Float32Array(n), im = new Float32Array(n);
+        for (let k = 1; k < n; k++) re[k] = 2 * Math.sin(Math.PI * k * .25) / (Math.PI * k);
+        w = ctx.createPeriodicWave(re, im); pulses.set(ctx, w);
+      }
+      return w;
+    }
+    const N = { C3: 130.81, G3: 196, C4: 261.63, E4: 329.63, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, C7: 2093 };
+
+    return {
+      // bipe de despertador, o som original
+      classica(ctx, out, t) {
+        for (let i = 0; i < 10; i++) tone(ctx, out, t + i * .3, i % 2 ? 660 : 880, { type: 'square', vol: .16, a: .015, h: .155, r: .03 });
+      },
+      // relógio cuco: a portinha estala e o passarinho canta "cu-cu" três vezes
+      madeira(ctx, out, t) {
+        const cu = (s, f) => {
+          tone(ctx, out, s, f, { type: 'triangle', vol: .42, a: .03, h: .13, r: .09, lp: 2600 });
+          tone(ctx, out, s, f * 2, { vol: .05, a: .03, h: .13, r: .09 });
+          noise(ctx, out, s, { vol: .025, a: .03, h: .1, r: .08, f: f * 2, q: 2 });
+        };
+        for (let i = 0; i < 3; i++) {
+          const s = t + i * .85;
+          noise(ctx, out, s, { vol: .3, a: .002, r: .035, f: 1600, q: 3 });
+          tone(ctx, out, s, 420, { type: 'triangle', vol: .18, a: .002, r: .05 });
+          cu(s + .1, N.G5); cu(s + .42, N.E5);
+        }
+      },
+      // arpejo synthwave com eco
+      neon(ctx, out, t) {
+        const e = echo(ctx, out, .19, .38, .45);
+        const seq = [N.A4, N.C5, N.E5, N.A5, N.E5, N.C5, N.E5, N.A5, N.C6, N.A5, N.E6, N.C6, N.A5, N.E6, N.A5];
+        seq.forEach((f, i) => tone(ctx, e, t + i * .12, f, { type: 'sawtooth', vol: .1, a: .005, h: .04, r: .07, lp: 3800, lpTo: 900, q: 6 }));
+        [110, 110.8, 220.4].forEach(f => tone(ctx, out, t, f, { type: 'sawtooth', vol: .045, a: .25, h: 1.5, r: .6, lp: 700 }));
+      },
+      // som espacial: voz de teremim subindo e descendo, faíscas e um sopro cósmico
+      galaxia(ctx, out, t) {
+        const e = echo(ctx, out, .26, .45, .55);
+        const o = ctx.createOscillator(), g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain();
+        o.type = 'sine';
+        const f = o.frequency;
+        f.setValueAtTime(330, t); f.exponentialRampToValueAtTime(990, t + .9); f.exponentialRampToValueAtTime(620, t + 1.4);
+        f.exponentialRampToValueAtTime(1320, t + 2); f.exponentialRampToValueAtTime(260, t + 2.8);
+        l.frequency.value = 5.5; lg.gain.value = 14; l.connect(lg).connect(f);
+        env(g, t, .22, .25, 2.2, .45);
+        o.connect(g).connect(e); o.start(t); o.stop(t + 3); l.start(t); l.stop(t + 3);
+        [[.15, 3100], [.45, 2400], [.7, 3900], [1, 2900], [1.25, 4400], [1.55, 2600], [1.8, 3600], [2.1, 4800], [2.35, 3300]]
+          .forEach(([d, fr]) => tone(ctx, e, t + d, fr, { vol: .05, a: .003, r: .3 }));
+        noise(ctx, out, t, { vol: .05, a: .8, h: .6, r: 1.2, f: 250, fTo: 2200, q: 4 });
+      },
+      // musiquinha de "fase concluída" em 8 bits
+      retro(ctx, out, t) {
+        const w = pulse(ctx);
+        let s = t;
+        [[N.C5, .09], [N.E5, .09], [N.G5, .09], [N.C6, .09], [N.E6, .09], [N.G6, .22], [0, .08], [N.G5, .11], [N.A5, .11], [N.B5, .11], [N.C6, .42]].forEach(([f, d]) => {
+          if (f) tone(ctx, out, s, f, { wave: w, vol: .13, a: .004, h: d - .03, r: .025 });
+          s += d;
+        });
+        let b = t;
+        [[N.C3, .45], [N.G3, .45], [N.G3, .33], [N.C3, .5]].forEach(([f, d]) => { tone(ctx, out, b, f, { type: 'triangle', vol: .28, a: .004, h: d - .05, r: .04 }); b += d; });
+        s += .12;
+        [N.C6, N.D6, N.E6, N.G6, N.C7].forEach((f, i) => tone(ctx, out, s + i * .045, f, { wave: w, vol: .09, a: .003, h: .02, r: .03 }));
+        tone(ctx, out, s + .23, N.C7, { wave: w, vol: .08, a: .003, h: .05, r: .35 });
+      },
+      // meeples de madeira caindo na mesa e um "tã-dã!"
+      meeples(ctx, out, t) {
+        [[0, 1150], [.07, 980], [.13, 1320], [.2, 1050], [.25, 1240], [.31, 900], [.38, 1400], [.44, 1100], [.5, 1000], [.55, 1280], [.62, 1180], [.7, 960], [.76, 1350], [.85, 1080], [.95, 1220]]
+          .forEach(([d, f], i) => {
+            const v = .5 - i * .015;
+            tone(ctx, out, t + d, f, { type: 'triangle', vol: v * .55, a: .002, r: .05, to: f * .92 });
+            noise(ctx, out, t + d, { vol: v * .5, a: .001, r: .025, f: f * 2.3, q: 3 });
+          });
+        [N.G4, N.B4, N.D5].forEach(f => tone(ctx, out, t + 1.2, f, { type: 'sawtooth', vol: .07, a: .01, h: .08, r: .05, lp: 2400 }));
+        [N.C5, N.E5, N.G5, N.C6].forEach(f => tone(ctx, out, t + 1.38, f, { type: 'sawtooth', vol: .065, a: .02, h: .75, r: .5, lp: 1200, lpTo: 3000, q: 2, vib: [5.5, 4] }));
+      },
+      // fichas batendo na pilha e a caixa registradora: "ka-ching!"
+      poquer(ctx, out, t) {
+        [0, .13, .24, .33, .41, .48, .54, .59, .64, .68, .72, .76].forEach((d, i) => {
+          const s = t + d, v = .32 + (i % 3) * .05;
+          noise(ctx, out, s, { vol: v, a: .001, r: .03, f: 3600 + (i % 4) * 300, q: 5 });
+          bell(ctx, out, s, [[2650 + (i % 3) * 120, .05, .05], [4300 + (i % 2) * 200, .03, .04]], .001);
+        });
+        noise(ctx, out, t + 1.05, { vol: .4, a: .003, r: .09, type: 'lowpass', f: 900 });
+        tone(ctx, out, t + 1.05, 140, { type: 'triangle', vol: .3, a: .003, r: .1 });
+        bell(ctx, out, t + 1.18, [[2093, .2, 1.3], [2637, .14, 1.1], [3136, .1, .9], [4186, .05, .7]]);
+        bell(ctx, out, t + 1.32, [[2349, .12, 1.2], [3520, .06, .9]]);
+      },
+      // galo cantando ("có-có-ri-cóóó") e passarinhos do amanhecer
+      dianoite(ctx, out, t) {
+        // a altura vem de uma fonte constante que comanda as duas vozes (dente-de-serra e quadrada desafinada)
+        const pitch = ctx.createConstantSource(), o = ctx.createOscillator(), o2 = ctx.createOscillator(), o2g = ctx.createGain();
+        o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 0; o2.frequency.value = 0; o2.detune.value = 35; o2g.gain.value = .35;
+        pitch.connect(o.frequency); pitch.connect(o2.frequency);
+        const vib = ctx.createOscillator(), vibg = ctx.createGain(); // tremor no fim
+        vib.frequency.value = 7; vibg.gain.value = 0; vib.connect(vibg).connect(pitch.offset);
+        // aspereza: o volume oscila 62 vezes por segundo
+        const rough = ctx.createGain(), am = ctx.createOscillator(), amg = ctx.createGain();
+        rough.gain.value = .65; am.frequency.value = 62; amg.gain.value = .35; am.connect(amg).connect(rough.gain);
+        // sopro: um pouco de ruído junto da voz
+        const br = ctx.createBufferSource(), brg = ctx.createGain();
+        br.buffer = noiseBuf(ctx); br.loop = true; brg.gain.value = .45;
+        const g = ctx.createGain(), mix = ctx.createGain(), lp = ctx.createBiquadFilter();
+        o.connect(rough); o2.connect(o2g).connect(rough); rough.connect(g); br.connect(brg).connect(g);
+        [[1050, 3, 1], [2350, 5, .8], [3500, 6, .45]].forEach(([fr, q, v]) => { // formantes do canto
+          const bp = ctx.createBiquadFilter(), bg = ctx.createGain();
+          bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = q; bg.gain.value = v;
+          g.connect(bp).connect(bg).connect(mix);
+        });
+        lp.type = 'lowpass'; lp.frequency.value = 5200;
+        mix.connect(lp).connect(out);
+        const f = pitch.offset;
+        f.setValueAtTime(520, t); g.gain.setValueAtTime(0, t);
+        // sílabas "có-có-ri": [início, duração, altura inicial, altura final, volume]
+        [[0, .13, 520, 610, .5], [.19, .14, 590, 690, .5], [.4, .22, 650, 830, .55]].forEach(([d, dur, a, b, v]) => {
+          const s = t + d;
+          f.setValueAtTime(a, s); f.linearRampToValueAtTime(b, s + dur);
+          g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .02);
+          g.gain.setValueAtTime(v, s + dur - .04); g.gain.linearRampToValueAtTime(0, s + dur);
+        });
+        const s = t + .7; // o "cóóó" longo: sobe, treme e cai
+        f.setValueAtTime(800, s); f.linearRampToValueAtTime(910, s + .3); f.linearRampToValueAtTime(880, s + .7); f.linearRampToValueAtTime(560, s + 1.1);
+        g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.6, s + .03); g.gain.setValueAtTime(.6, s + .8); g.gain.linearRampToValueAtTime(0, s + 1.1);
+        vibg.gain.setValueAtTime(0, s + .2); vibg.gain.linearRampToValueAtTime(22, s + .5);
+        [pitch, o, o2, vib, am, br].forEach(n => { n.start(t); n.stop(t + 1.9); });
+        // passarinhos do amanhecer
+        [[2.0, 3600, 5200], [2.09, 3900, 5600], [2.4, 4200, 3400], [2.52, 3500, 5000], [2.62, 3800, 5400]]
+          .forEach(([d, a, b]) => tone(ctx, out, t + d, a, { vol: .07, a: .005, h: .02, r: .04, to: b, glide: .07 }));
+      },
+      // gotas pingando e bolhas
+      agua(ctx, out, t) {
+        const e = echo(ctx, out, .09, .25, .35);
+        [[0, 700], [.3, 920], [.52, 640], [.82, 1050], [1.05, 760], [1.4, 980], [1.62, 680], [1.95, 880], [2.2, 1120]]
+          .forEach(([d, f]) => tone(ctx, e, t + d, f, { vol: .38, a: .003, r: .12, to: f * 2.3, glide: .05 }));
+        [1.15, 2.45].forEach(b => [0, .05, .09, .14, .2, .24].forEach((d, i) => tone(ctx, out, t + b + d, 280 + i * 40, { vol: .12, a: .003, r: .045, to: 900 + i * 60, glide: .035 })));
+      },
+      // lata abrindo ("pssst"), dois copos brindando e o chiado da espuma
+      chope(ctx, out, t) {
+        noise(ctx, out, t, { vol: .3, a: .008, h: .12, r: .35, type: 'highpass', f: 2600, fTo: 4200 });
+        noise(ctx, out, t + .3, { vol: .035, a: .2, h: 1.6, r: .7, type: 'highpass', f: 6500 });
+        const tim = (s, parts) => { noise(ctx, out, s, { vol: .2, a: .001, r: .01, f: 6000, q: 2 }); bell(ctx, out, s, parts, .001); };
+        tim(t + .75, [[2650, .16, .75], [4100, .1, .55], [5900, .05, .35], [3180, .08, .6]]);
+        tim(t + .9, [[2920, .14, .7], [4480, .08, .5], [6350, .04, .3]]);
+      },
+      // timer de cozinha tocando (a pizza está pronta) e um "plim" no fim
+      pizza(ctx, out, t) {
+        const ring = (s, dur) => {
+          const g = ctx.createGain(); g.connect(out);
+          [[2350, 1], [3820, .5], [5600, .22]].forEach(([f, v]) => {
+            const o = ctx.createOscillator(), og = ctx.createGain();
+            o.frequency.value = f; og.gain.value = v; o.connect(og).connect(g); o.start(s); o.stop(s + dur + .5);
+          });
+          g.gain.setValueAtTime(.0001, s);
+          for (let st = s; st < s + dur; st += .048) { g.gain.setValueAtTime(.13, st); g.gain.exponentialRampToValueAtTime(.03, st + .046); }
+          g.gain.exponentialRampToValueAtTime(.0001, s + dur + .4);
+        };
+        ring(t, 1.3);
+        bell(ctx, out, t + 1.95, [[1568, .3, 1], [3136, .08, .6], [4704, .04, .4]]);
+      }
+    };
+  })();
+  const HG_SFX_GAIN = { classica: 1.35, madeira: .84, neon: 2.4, galaxia: .8, retro: .95, meeples: 1.9, poquer: 1.05, dianoite: .82, agua: 2.1, chope: .85, pizza: 1.2 };
+  // <<< sons do fim da ampulheta
+
+  let alarmOut = null;
+  function playAlarm(skin = settings.hgSkin) {
     try {
       if (!audioCtx) return;
       stopAlarm();
-      const t0 = audioCtx.currentTime + .02;
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = 'square';
-      gain.gain.setValueAtTime(0.0001, t0);
-      for (let i = 0; i < 10; i++) { // 10 bipes em 3 segundos
-        const st = t0 + i * .3;
-        osc.frequency.setValueAtTime(i % 2 ? 660 : 880, st);
-        gain.gain.setValueAtTime(0.0001, st);
-        gain.gain.exponentialRampToValueAtTime(.2, st + .015);
-        gain.gain.setValueAtTime(.2, st + .17);
-        gain.gain.exponentialRampToValueAtTime(0.0001, st + .2);
-      }
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t0); osc.stop(t0 + 3);
-      alarmOsc = osc;
+      const out = audioCtx.createGain();
+      out.gain.value = HG_SFX_GAIN[skin] ?? 1;
+      out.connect(audioCtx.destination);
+      alarmOut = out;
+      (HG_SFX[skin] || HG_SFX.classica)(audioCtx, out, audioCtx.currentTime + .03);
     } catch (e) {}
   }
-  function stopAlarm() { try { if (alarmOsc) alarmOsc.stop(); } catch (e) {} alarmOsc = null; }
+  function stopAlarm() {
+    const out = alarmOut;
+    alarmOut = null;
+    if (!out) return;
+    try {
+      out.gain.setTargetAtTime(0, audioCtx.currentTime, .015);
+      setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 150);
+    } catch (e) {}
+  }
 
   const clock = { state: 'ready', end: 0, ringUntil: 0 };
   const clockEl = $('screen-clock'), digitsEl = $('clock-digits');
