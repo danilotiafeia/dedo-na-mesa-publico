@@ -1,5 +1,5 @@
 // Sorteador TF: guarda o app no celular para funcionar sem internet.
-const CACHE = 'sorteador-tf-v23';
+const CACHE = 'sorteador-tf-v24';
 const APP_FILES = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const APP_FILES = [
   './icons/apple-touch-icon.png',
   './icons/logo.png',
   './sons/galo.mp3',
-  './sons/fichas.mp3'
+  './sons/fichas.mp3',
+  './palavras.json'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

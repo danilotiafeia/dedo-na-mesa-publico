@@ -158,12 +158,12 @@ body[data-touching="true"] .topbar *{pointer-events:none}
 .wide-btn svg{width:1.1rem;height:1.1rem}
 /* Barra de abas */
 .tabbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+  position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;
   padding:6px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 10px);
   background:rgba(17,18,21,.94);border-top:1px solid var(--line);transition:opacity .25s
 }
 .tab{
-  font:inherit;font-size:.78rem;font-weight:800;color:var(--muted);background:transparent;border:0;border-radius:14px;
+  font:inherit;font-size:.7rem;font-weight:800;letter-spacing:-.01em;white-space:nowrap;color:var(--muted);background:transparent;border:0;border-radius:14px;
   padding:.45rem 0 .35rem;display:grid;justify-items:center;gap:.2rem;cursor:pointer
 }
 .tab svg{width:1.5rem;height:1.5rem}
@@ -172,7 +172,9 @@ body[data-touching="true"] .topbar *{pointer-events:none}
 body[data-screen="clock"] .tabbar,
 body[data-screen="bomb"] .tabbar,
 body[data-screen="roll"] .tabbar,
-body[data-screen="lpboard"] .tabbar{display:none}
+body[data-screen="lpboard"] .tabbar,
+body[data-screen="wordcard"] .tabbar,
+body[data-screen="wordsign"] .tabbar{display:none}
 body[data-screen="draw"]:not([data-phase="idle"]) .tabbar,
 body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:none}
 
@@ -285,6 +287,66 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 @keyframes nkpow{0%{opacity:1;transform:scale(.5)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1)}}
 #screen-clock .nk-star{animation:nkorbit 1.5s linear infinite}
 @keyframes nkorbit{0%{transform:translate(13px,0)}12.5%{transform:translate(9.2px,2.6px)}25%{transform:translate(0,3.7px)}37.5%{transform:translate(-9.2px,2.6px)}50%{transform:translate(-13px,0)}62.5%{transform:translate(-9.2px,-2.6px)}75%{transform:translate(0,-3.7px)}87.5%{transform:translate(9.2px,-2.6px)}100%{transform:translate(13px,0)}}
+/* Palavras: tela de escolha */
+.chips.wc-count{flex-wrap:nowrap;gap:.4rem}
+.wc-count .chip{flex:1;min-width:0;padding:.55rem .2rem;font-size:1.05rem;font-family:var(--font-display);font-weight:400}
+.wc-more{margin-top:.7rem}
+.wc-cats .chip{display:inline-flex;min-width:0;padding:.5rem .8rem;font-size:.88rem;border-radius:999px}
+.wc-cats .chip.adult{border-style:dashed}
+.wc-cats .chip.adult[aria-pressed="true"]{border-style:solid}
+.wc-cats .chip.confirm{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.wc-cat-actions{display:flex;gap:.5rem;margin-top:.7rem}
+.wc-cat-actions .ghost-btn{min-height:2.2rem;padding:.3rem .9rem;font-size:.85rem}
+.wc-lines{display:grid;gap:.45rem;margin-top:.8rem}
+.wc-line{display:flex;align-items:center;gap:.7rem;padding:.45rem .5rem .45rem .9rem;border:1px solid var(--line);border-radius:.9rem;background:rgba(0,0,0,.25)}
+.wc-line span{flex:none;font-weight:800;font-size:.9rem;color:var(--muted);min-width:5.2rem}
+.wc-line select{flex:1;min-width:0;font:inherit;font-weight:800;font-size:.95rem;color:var(--ink);background:rgba(240,246,246,.08);border:1px solid var(--line);border-radius:.7rem;padding:.5rem .6rem}
+.wc-line select:focus{outline:3px solid var(--accent);outline-offset:1px}
+.sign-form{display:grid;gap:.7rem}
+.sign-form input{font:inherit;font-weight:800;font-size:1.25rem;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:.9rem;padding:.8rem 1rem;width:100%}
+.sign-form input:focus{outline:3px solid var(--accent);outline-offset:1px}
+/* Palavras: carta */
+.wcard-head .ghost-btn:last-child{margin-left:auto}
+.wcard-stage{perspective:1400px;display:grid;justify-items:center}
+.wcard{display:block;width:min(100%,24rem);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+.wcard.deal{animation:wdeal .35s ease-out}
+@keyframes wdeal{from{transform:translateY(16px) scale(.96);opacity:.25}to{transform:none;opacity:1}}
+.wcard-inner{display:grid;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.wcard.is-down .wcard-inner{transform:rotateY(180deg)}
+.wcard-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1.3rem;border:6px solid #fff;box-shadow:0 16px 36px rgba(0,0,0,.5);min-height:16rem}
+.wcard-front{background:#f6f1e4;color:#1b1d21;padding:.9rem 1rem 1rem}
+.wcard-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-display);color:#d11f1d;font-size:1rem;padding:0 .2rem .5rem;border-bottom:2px solid #d11f1d}
+.wcard-top small{font-family:var(--font-body);font-weight:800;font-size:.72rem;color:#6b6f76;text-transform:uppercase;letter-spacing:.06em}
+.wcard-list{list-style:none;margin:0;padding:0;display:grid}
+.wcard-list li{display:flex;align-items:center;gap:.7rem;padding:.65rem .2rem;border-bottom:1px dashed rgba(27,29,33,.2)}
+.wcard-list li:last-child{border-bottom:0}
+.wcard-list .wn{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;background:#d11f1d;color:#fff;display:grid;place-items:center;font-family:var(--font-display);font-size:1rem}
+.wcard-list b{flex:1;min-width:0;font-size:1.22rem;font-weight:800;line-height:1.2}
+.wcard-list .wt{flex:none;font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:.18rem .5rem;border-radius:999px;border:1.5px solid var(--tc);color:var(--tc)}
+.wcard-back{transform:rotateY(180deg);background:#d11f1d repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 12px,transparent 12px 24px);display:grid;place-content:center;justify-items:center;gap:1rem;color:#fff;font-weight:800;font-size:1.05rem;text-align:center}
+.wcard-back .logo{width:5.5rem;height:5.5rem;border-radius:1.4rem;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.wcard-hint{margin:0;text-align:center;color:var(--muted);font-weight:800;font-size:.95rem;min-height:1.4em}
+/* Palavras: letreiro */
+#screen-wordsign{display:grid;place-items:center;overflow:hidden;touch-action:manipulation;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 12px);-webkit-user-select:none;user-select:none}
+.sign-wrap{display:grid;justify-items:center;gap:1rem;width:100%}
+.sign{position:relative;width:min(94vw,64rem);height:min(56vh,30rem);border-radius:1.6rem;padding:22px;
+  background:#2a1a0c radial-gradient(circle,#6b4a1c 0 3px,#4a3214 3.5px 5px,transparent 5.5px) 0 0/20px 20px;box-shadow:0 0 0 2px #4a3520,0 20px 50px rgba(0,0,0,.55)}
+.sign::before,.sign::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle,#fff6cf 0 3px,#ffc23a 3.5px 5.5px,transparent 6px) -10px 0/40px 20px}
+.sign::after{background-position:10px 0}
+.sign.is-shown{box-shadow:0 0 0 2px #6b4a1c,0 0 46px rgba(255,176,32,.35),0 20px 50px rgba(0,0,0,.55)}
+.sign.is-shown::before{animation:signA .9s steps(1,end) infinite}
+.sign.is-shown::after{animation:signB .9s steps(1,end) infinite}
+@keyframes signA{0%{opacity:1}50%{opacity:.15}}
+@keyframes signB{0%{opacity:.15}50%{opacity:1}}
+.sign-face{position:relative;z-index:1;height:100%;border-radius:.9rem;background:#140c06;box-shadow:inset 0 0 0 2px #4a3520,inset 0 0 50px rgba(0,0,0,.7);display:grid;place-items:center;padding:4% 5%;overflow:hidden}
+.sign-text{width:100%;text-align:center;font-family:var(--font-display);line-height:1.06;color:#fff3cf;text-transform:uppercase;text-shadow:0 0 14px rgba(255,190,80,.8),0 0 2px #fff;opacity:0;transition:opacity .2s}
+.sign.is-shown .sign-text{opacity:1}
+.sign-cover{position:absolute;z-index:2;inset:22px;border-radius:.9rem;background:#140c06;display:grid;place-content:center;justify-items:center;gap:.7rem;color:var(--muted);font-weight:800;font-size:1.1rem;transition:opacity .2s}
+.sign-cover svg{width:3rem;height:3rem;opacity:.7}
+.sign.is-shown .sign-cover{opacity:0}
+@media (orientation: landscape){.sign{height:min(calc(100vh - 150px),30rem)}}
+@media (prefers-reduced-motion: reduce){.sign.is-shown::before,.sign.is-shown::after{animation:none;opacity:1}.wcard-inner{transition:none}.wcard.deal{animation:none}}
 .chips.hg-skins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem}
 .hg-skins .chip{min-width:0;padding:.5rem .1rem .45rem;font-size:.78rem;gap:.25rem;line-height:1.1;text-align:center}
 .hg-skins .chip svg{width:3.1rem;height:3.1rem}
@@ -971,6 +1033,99 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   </div>
 </section>
 
+<!-- Palavras: escolha (gerador e letreiro) -->
+<section class="screen" id="screen-words" hidden aria-labelledby="words-title">
+  <div class="screen-inner">
+    <header class="screen-head">
+      <span class="logo screen-logo" aria-hidden="true"></span>
+      <h2 class="screen-title" id="words-title">Palavras</h2>
+      <p class="screen-sub" id="words-sub">Monte a carta: quantas palavras, de quais categorias e como sortear.</p>
+    </header>
+    <div class="pill-group seg" id="words-tool" role="group" aria-label="Ferramenta de palavras">
+      <button type="button" data-wtool="gen" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>Gerador</button>
+      <button type="button" data-wtool="sign" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M7 14.5l2-5 2 5M7.7 13h2.6M14 9.5h2.2a1.3 1.3 0 0 1 0 2.6H14zM14 12.1h2.6a1.2 1.2 0 0 1 0 2.4H14z"/></svg>Letreiro</button>
+    </div>
+    <div class="mode-panel" id="gen-panel">
+      <section>
+        <h3 class="label">Palavras por carta</h3>
+        <div class="chips wc-count" id="wc-count" role="group" aria-label="Palavras por carta"></div>
+        <div class="pill-group stepper wc-more" id="wc-more" role="group" aria-label="Mais palavras por carta" hidden>
+          <button id="wc-dec" type="button" aria-label="Menos palavras">−</button>
+          <output id="wc-val" aria-live="polite">7 palavras</output>
+          <button id="wc-inc" type="button" aria-label="Mais palavras">+</button>
+        </div>
+      </section>
+      <section>
+        <h3 class="label">Categorias</h3>
+        <div class="chips wc-cats" id="wc-cats" role="group" aria-label="Categorias"></div>
+        <div class="wc-cat-actions">
+          <button class="ghost-btn" id="wc-all" type="button">Marcar todas</button>
+          <button class="ghost-btn" id="wc-none" type="button">Desmarcar</button>
+        </div>
+        <p class="note" id="wc-adult-note" hidden>Conteúdo adulto: palavrões e termos sexuais. Toque de novo em 18+ para confirmar.</p>
+      </section>
+      <section>
+        <h3 class="label">Como sortear</h3>
+        <div class="pill-group seg" id="wc-mode" role="group" aria-label="Como sortear">
+          <button type="button" data-wmode="mix" aria-pressed="true">Tudo misturado</button>
+          <button type="button" data-wmode="line" aria-pressed="false">Uma por linha</button>
+        </div>
+        <p class="note" id="wc-mode-note">Cada palavra vem de qualquer categoria marcada.</p>
+        <div class="wc-lines" id="wc-lines" hidden></div>
+      </section>
+      <p class="error" id="wc-error" role="alert" hidden></p>
+      <button class="primary wide" id="wc-go" type="button">Gerar carta</button>
+    </div>
+    <div class="mode-panel" id="sign-panel" hidden>
+      <section>
+        <h3 class="label">Palavra do letreiro</h3>
+        <form class="sign-form" id="sign-form" novalidate>
+          <input id="sign-input" type="text" maxlength="40" placeholder="Escreva aqui" autocomplete="off" autocapitalize="characters" enterkeyhint="go" aria-label="Palavra do letreiro">
+          <button class="primary wide" type="submit">Mostrar no letreiro</button>
+        </form>
+        <p class="error" id="sign-error" role="alert" hidden></p>
+        <p class="note">O letreiro abre coberto. Cada toque na tela revela ou cobre a palavra.</p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- Palavras: carta -->
+<section class="screen" id="screen-wordcard" hidden aria-labelledby="wcard-title">
+  <div class="screen-inner">
+    <div class="roll-head wcard-head">
+      <button class="ghost-btn" id="wcard-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ajustar</button>
+      <div><h2 class="screen-title" id="wcard-title">Carta</h2><small id="wcard-sub">3 palavras</small></div>
+      <button class="ghost-btn" id="wcard-facedown" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.4 7.9C3.9 9.6 2.5 12 2.5 12s3.5 6 9.5 6c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>Virada</button>
+    </div>
+    <div class="wcard-stage">
+      <div class="wcard" id="wcard" role="button" tabindex="0" aria-label="Carta de palavras">
+        <div class="wcard-inner">
+          <div class="wcard-face wcard-front"><div class="wcard-top">Sorteador TF<small id="wcard-mode">Tudo misturado</small></div><ol class="wcard-list" id="wcard-list" aria-live="polite"></ol></div>
+          <div class="wcard-face wcard-back"><span class="logo" aria-hidden="true"></span><span>Toque para ver</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="wcard-hint" id="wcard-hint"></p>
+  </div>
+  <div class="roll-all"><button class="primary wide" id="wcard-new" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Nova carta</button></div>
+</section>
+
+<!-- Palavras: letreiro -->
+<section class="screen" id="screen-wordsign" hidden aria-label="Letreiro">
+  <div class="clock-top">
+    <button class="ghost-btn" id="sign-back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Outra palavra</button>
+  </div>
+  <div class="sign-wrap">
+    <div class="sign" id="sign">
+      <div class="sign-face" id="sign-face"><div class="sign-text" id="sign-text" aria-live="polite"></div></div>
+      <div class="sign-cover" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.4 7.9C3.9 9.6 2.5 12 2.5 12s3.5 6 9.5 6c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><span>Coberto</span></div>
+    </div>
+    <p class="clock-hint" id="sign-hint">Toque para revelar</p>
+  </div>
+</section>
+
 <!-- LP: definição -->
 <section class="screen" id="screen-lp" hidden aria-labelledby="lp-title">
   <div class="screen-inner">
@@ -1039,6 +1194,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   <button class="tab" type="button" data-go="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7.5 3c0 5 4.5 6 4.5 9s-4.5 4-4.5 9M16.5 3c0 5-4.5 6-4.5 9s4.5 4 4.5 9"/></svg>Ampulheta</button>
   <button class="tab" type="button" data-go="dice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor"/></svg>Dados</button>
   <button class="tab" type="button" data-go="score"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/></svg>Placar</button>
+  <button class="tab" type="button" data-go="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></svg>Palavras</button>
   <button class="tab" type="button" data-go="lp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.3-9.4C1.5 7.7 3.8 4.3 7.3 4.3c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3.5 0 5.8 3.4 4.6 6.8-1.7 4.8-9.3 9.4-9.3 9.4z"/></svg>LP</button>
 </nav>
 
@@ -1066,6 +1222,18 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const BOMB_LIMIT = 3600; // segundos
   const LP_PRESETS = [10, 20, 25, 30, 40], LP_PLAYERS = [2, 6], LP_MIN = -999, LP_MAX = 9999;
   const LP_GAUGES = [{ id: 'coracao', name: 'Coração' }, { id: 'pocao', name: 'Poção' }, { id: 'barra', name: 'Barra' }, { id: 'bateria', name: 'Bateria' }, { id: 'vela', name: 'Vela' }];
+  // Palavras: categorias do gerador (a ordem é a dos botões; short e color vão na etiqueta da carta)
+  const WORD_CATS = [
+    { id: 'acoes', name: 'Ações', short: 'Ação', color: '#c62828' }, { id: 'objetos', name: 'Objetos', short: 'Objeto', color: '#546e7a' },
+    { id: 'animais', name: 'Animais', short: 'Animal', color: '#2e7d32' }, { id: 'lugares', name: 'Lugares', short: 'Lugar', color: '#1565c0' },
+    { id: 'comidas', name: 'Comidas e bebidas', short: 'Comida', color: '#e65100' }, { id: 'profissoes', name: 'Profissões', short: 'Profissão', color: '#6d4c41' },
+    { id: 'esportes', name: 'Esportes', short: 'Esporte', color: '#00838f' }, { id: 'lazer', name: 'Lazer', short: 'Lazer', color: '#8e24aa' },
+    { id: 'filmes', name: 'Filmes', short: 'Filme', color: '#ad1457' }, { id: 'series', name: 'Séries', short: 'Série', color: '#3949ab' },
+    { id: 'livros', name: 'Livros', short: 'Livro', color: '#827717' }, { id: 'tabuleiro', name: 'Jogos de tabuleiro', short: 'Tabuleiro', color: '#a1561a' },
+    { id: 'geek', name: 'Universo geek', short: 'Geek', color: '#00695c' }, { id: 'expressoes', name: 'Expressões populares', short: 'Expressão', color: '#37474f' },
+    { id: 'adulto', name: '18+', short: '18+', color: '#b0003a' }
+  ];
+  const WORDS_MAX = 10;
   const HG_SKINS = [
     { id: 'classica', name: 'Clássica' }, { id: 'madeira', name: 'Madeira' }, { id: 'neon', name: 'Neon' }, { id: 'galaxia', name: 'Galáxia' },
     { id: 'retro', name: 'Retrô' }, { id: 'meeples', name: 'Meeples' }, { id: 'poquer', name: 'Pôquer' }, { id: 'dianoite', name: 'Dia e noite' },
@@ -1281,8 +1449,11 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
   const modeBtns = [...document.querySelectorAll('.controls .seg button')];
   const fontBtns = [...document.querySelectorAll('#font-seg button')];
 
-  const settings = { v: 2, mode: 'winner', winners: 1, teams: 2, seconds: 10, scale: 1, icon: 'aleatorio', timerSecs: 30, alarm: true, timerMode: 'hourglass', hgSkin: 'classica', bombMin: 15, bombMax: 60, score: defaultScore(), dice: { faces: 6, players: [{ color: '#e8433a', qty: 1 }] }, lp: { players: 2, start: 20, facing: true, turn: false, gauge: 'coracao', game: null } };
+  const settings = { v: 2, mode: 'winner', winners: 1, teams: 2, seconds: 10, scale: 1, icon: 'aleatorio', timerSecs: 30, alarm: true, timerMode: 'hourglass', hgSkin: 'classica', bombMin: 15, bombMax: 60, score: defaultScore(), dice: { faces: 6, players: [{ color: '#e8433a', qty: 1 }] }, lp: { players: 2, start: 20, facing: true, turn: false, gauge: 'coracao', game: null }, words: defaultWords() };
 
+  function defaultWords() {
+    return { tool: 'gen', count: 3, cats: WORD_CATS.filter(c => c.id !== 'adulto').map(c => c.id), mode: 'mix', lines: Array(WORDS_MAX).fill('any'), facedown: false, sign: '' };
+  }
   let W = 0, H = 0, DPR = 1, felt = null, vignette = null;
   let phase = 'idle'; // idle | counting | result
   let countStart = 0, countMs = 10000, lastSecond = null;
@@ -1323,6 +1494,17 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (typeof src.alarm === 'boolean') settings.alarm = src.alarm;
     if (src.timerMode === 'hourglass' || src.timerMode === 'bomb') settings.timerMode = src.timerMode;
     if (HG_SKINS.some(k => k.id === src.hgSkin)) settings.hgSkin = src.hgSkin;
+    const sw = src.words;
+    if (sw && typeof sw === 'object') {
+      const w = settings.words;
+      if (sw.tool === 'gen' || sw.tool === 'sign') w.tool = sw.tool;
+      if (Number.isInteger(sw.count)) w.count = clamp(sw.count, 1, WORDS_MAX);
+      if (Array.isArray(sw.cats)) w.cats = WORD_CATS.map(c => c.id).filter(id => sw.cats.includes(id));
+      if (sw.mode === 'mix' || sw.mode === 'line') w.mode = sw.mode;
+      if (Array.isArray(sw.lines)) w.lines = Array.from({ length: WORDS_MAX }, (_, i) => WORD_CATS.some(c => c.id === sw.lines[i]) ? sw.lines[i] : 'any');
+      w.facedown = sw.facedown === true;
+      if (typeof sw.sign === 'string') w.sign = sw.sign.slice(0, 60);
+    }
     if (src.score && typeof src.score === 'object') settings.score = cleanScore(src.score);
     if (Number.isInteger(src.bombMin) && Number.isInteger(src.bombMax) && src.bombMin >= 1 && src.bombMax <= BOMB_LIMIT && src.bombMin <= src.bombMax) {
       settings.bombMin = src.bombMin; settings.bombMax = src.bombMax;
@@ -1838,9 +2020,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 
   // ---------- navegação entre telas ----------
   // Cada tela tem um #nome, então o botão voltar do celular funciona.
-  const HASH_BY_SCREEN = { draw: 'sorteio', timer: 'ampulheta', clock: 'ampulheta-relogio', bomb: 'ampulheta-bomba', dice: 'dados', roll: 'dados-mesa', score: 'placar', scoretable: 'placar-tabela', lp: 'lp', lpboard: 'lp-mesa' };
+  const HASH_BY_SCREEN = { draw: 'sorteio', timer: 'ampulheta', clock: 'ampulheta-relogio', bomb: 'ampulheta-bomba', dice: 'dados', roll: 'dados-mesa', score: 'placar', scoretable: 'placar-tabela', lp: 'lp', lpboard: 'lp-mesa', words: 'palavras', wordcard: 'palavras-carta', wordsign: 'palavras-letreiro' };
   const SCREEN_BY_HASH = Object.fromEntries(Object.entries(HASH_BY_SCREEN).map(([k, v]) => [v, k]));
-  const PANELS = { timer: $('screen-timer'), clock: $('screen-clock'), bomb: $('screen-bomb'), dice: $('screen-dice'), roll: $('screen-roll'), score: $('screen-score'), scoretable: $('screen-scoretable'), lp: $('screen-lp'), lpboard: $('screen-lpboard') };
+  const PANELS = { timer: $('screen-timer'), clock: $('screen-clock'), bomb: $('screen-bomb'), dice: $('screen-dice'), roll: $('screen-roll'), score: $('screen-score'), scoretable: $('screen-scoretable'), lp: $('screen-lp'), lpboard: $('screen-lpboard'), words: $('screen-words'), wordcard: $('screen-wordcard'), wordsign: $('screen-wordsign') };
   const tabs = [...document.querySelectorAll('.tab')];
   let screen = 'draw', pushedSub = false;
 
@@ -1865,12 +2047,13 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (screen === 'clock' && s !== 'clock') clockReset();
     if (screen === 'bomb' && s !== 'bomb') bombReset(false);
     if (screen === 'lpboard' && s !== 'lpboard') lpLeave();
-    if (s !== 'clock' && s !== 'bomb' && s !== 'roll' && s !== 'scoretable' && s !== 'lpboard') pushedSub = false;
+    if (screen === 'wordsign' && s !== 'wordsign') releaseAwake();
+    if (s !== 'clock' && s !== 'bomb' && s !== 'roll' && s !== 'scoretable' && s !== 'lpboard' && s !== 'wordcard' && s !== 'wordsign') pushedSub = false;
     if (s === 'clock' && screen !== 'clock') clockRound = 0; // cada ida ao relógio começa no round 1
     screen = s;
     body.dataset.screen = s;
     for (const [name, el] of Object.entries(PANELS)) el.hidden = name !== s;
-    const tabFor = s === 'clock' || s === 'bomb' ? 'timer' : s === 'roll' ? 'dice' : s === 'scoretable' ? 'score' : s === 'lpboard' ? 'lp' : s;
+    const tabFor = s === 'clock' || s === 'bomb' ? 'timer' : s === 'roll' ? 'dice' : s === 'scoretable' ? 'score' : s === 'lpboard' ? 'lp' : s === 'wordcard' || s === 'wordsign' ? 'words' : s;
     tabs.forEach(t => { if (t.dataset.go === tabFor) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
     if (!sheet.hidden) closeSheet();
     if (s === 'timer') renderTimerSetup();
@@ -1882,6 +2065,9 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (s === 'scoretable') renderScoreTable();
     if (s === 'lp') renderLpSetup();
     if (s === 'lpboard') renderLpBoard();
+    if (s === 'words') renderWordsSetup();
+    if (s === 'wordcard') renderWordCard();
+    if (s === 'wordsign') renderSign();
     if (s !== 'draw' && PANELS[s]) PANELS[s].scrollTop = 0;
   }
 
@@ -3667,6 +3853,228 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (lpArrangement(LP().game.lives.length).key !== lpKey) renderLpBoard(); else lpLayout();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'lpboard') keepAwake(); });
+
+  // ---------- palavras: gerador e letreiro ----------
+  const WCAT = Object.fromEntries(WORD_CATS.map(c => [c.id, c]));
+  const WORDS_SUB = {
+    gen: 'Monte a carta: quantas palavras, de quais categorias e como sortear.',
+    sign: 'Escreva uma palavra para mostrar bem grande a todos. O letreiro abre coberto e cada toque revela ou cobre.'
+  };
+  const WS = () => settings.words;
+  function releaseAwake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
+
+  // banco de palavras (palavras.json): carregado na primeira vez e guardado para usar sem internet
+  let WORDS = null, wordsLoading = null;
+  function loadWords() {
+    if (WORDS) return Promise.resolve(WORDS);
+    return wordsLoading || (wordsLoading = fetch('palavras.json')
+      .then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(d => { const m = {}; (d.categorias || []).forEach(c => { if (Array.isArray(c.palavras) && c.palavras.length) m[c.id] = c.palavras; }); WORDS = m; return m; })
+      .catch(() => { wordsLoading = null; return null; }));
+  }
+
+  // Cada categoria é um baralho embaralhado: as palavras só se repetem depois que o baralho acaba.
+  // Guarda só a semente e a posição de cada baralho.
+  const DECK_KEY = 'sorteador-tf-baralhos';
+  let decks = {};
+  try { decks = JSON.parse(localStorage.getItem(DECK_KEY) || '{}') || {}; } catch (e) { decks = {}; }
+  const deckCache = {};
+  const newSeed = () => rand(0x7ffffffe) + 1;
+  function deckOrder(n, seed) {
+    let x = seed >>> 0;
+    const a = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; const j = Math.floor(x / 4294967296 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function drawWord(id, used) {
+    const list = WORDS[id], n = list.length;
+    let d = decks[id];
+    if (!d || d.n !== n || !(d.pos >= 0)) d = decks[id] = { seed: newSeed(), pos: 0, n };
+    for (let t = 0; t <= n; t++) {
+      if (d.pos >= n) { d.seed = newSeed(); d.pos = 0; }
+      if (!deckCache[id] || deckCache[id].seed !== d.seed) deckCache[id] = { seed: d.seed, order: deckOrder(n, d.seed) };
+      const w = list[deckCache[id].order[d.pos++]];
+      if (!used.has(w)) return w;
+    }
+    return list[rand(n)];
+  }
+  const wordPool = () => WS().cats.filter(id => WORDS && WORDS[id]);
+  function makeCard() {
+    const w = WS(), pool = wordPool(), used = new Set(), out = [];
+    for (let i = 0; i < w.count; i++) {
+      let id = w.mode === 'line' ? w.lines[i] : 'any';
+      if (!pool.includes(id)) id = pool[rand(pool.length)];
+      const word = drawWord(id, used);
+      used.add(word); out.push({ id, word });
+    }
+    try { localStorage.setItem(DECK_KEY, JSON.stringify(decks)); } catch (e) {}
+    return out;
+  }
+
+  // escolha
+  $('wc-count').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="chip" data-n="${n}" aria-pressed="false">${n}</button>`).join('')
+    + '<button type="button" class="chip" data-n="more" aria-pressed="false" aria-label="Mais de 6 palavras">+</button>';
+  $('wc-cats').innerHTML = WORD_CATS.map(c => `<button type="button" class="chip${c.id === 'adulto' ? ' adult' : ''}" data-cat="${c.id}" aria-pressed="false">${c.name}</button>`).join('');
+  let adultArmed = 0;
+  function disarmAdult() { clearTimeout(adultArmed); adultArmed = 0; $('wc-adult-note').hidden = true; $('wc-cats').querySelector('[data-cat="adulto"]').classList.remove('confirm'); }
+  function setWordsTool(t) {
+    WS().tool = t; save();
+    document.querySelectorAll('#words-tool button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wtool === t)));
+    $('gen-panel').hidden = t !== 'gen';
+    $('sign-panel').hidden = t !== 'sign';
+    $('words-sub').textContent = WORDS_SUB[t];
+  }
+  function renderWordLines() {
+    const w = WS(), wrap = $('wc-lines');
+    wrap.hidden = w.mode !== 'line';
+    $('wc-mode-note').textContent = w.mode === 'line' ? 'Escolha a categoria de cada palavra. "Qualquer" sorteia entre as marcadas.' : 'Cada palavra vem de qualquer categoria marcada.';
+    if (w.mode !== 'line') { wrap.innerHTML = ''; return; }
+    const opts = [['any', 'Qualquer'], ...w.cats.map(id => [id, WCAT[id].name])];
+    wrap.innerHTML = Array.from({ length: w.count }, (_, i) => {
+      const v = w.cats.includes(w.lines[i]) ? w.lines[i] : 'any';
+      return `<label class="wc-line"><span>Palavra ${i + 1}</span><select data-line="${i}">${opts.map(([id, n]) => `<option value="${id}"${id === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+    }).join('');
+  }
+  function renderWordsSetup() {
+    const w = WS();
+    setWordsTool(w.tool);
+    $('wc-count').querySelectorAll('.chip').forEach(b => {
+      const more = b.dataset.n === 'more';
+      b.setAttribute('aria-pressed', String(more ? w.count > 6 : Number(b.dataset.n) === w.count));
+      if (more) b.textContent = w.count > 6 ? String(w.count) : '+';
+    });
+    $('wc-more').hidden = w.count <= 6;
+    $('wc-val').textContent = `${w.count} palavras`;
+    $('wc-dec').disabled = w.count <= 7;
+    $('wc-inc').disabled = w.count >= WORDS_MAX;
+    $('wc-cats').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(w.cats.includes(b.dataset.cat))));
+    document.querySelectorAll('#wc-mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wmode === w.mode)));
+    renderWordLines();
+    $('sign-input').value = w.sign;
+    loadWords(); // já deixa o banco carregado
+  }
+  document.querySelectorAll('#words-tool button').forEach(b => b.addEventListener('click', () => setWordsTool(b.dataset.wtool)));
+  $('wc-count').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    WS().count = b.dataset.n === 'more' ? Math.max(7, WS().count) : Number(b.dataset.n);
+    save(); renderWordsSetup();
+  });
+  $('wc-dec').addEventListener('click', () => { WS().count = clamp(WS().count - 1, 7, WORDS_MAX); save(); renderWordsSetup(); });
+  $('wc-inc').addEventListener('click', () => { WS().count = clamp(WS().count + 1, 7, WORDS_MAX); save(); renderWordsSetup(); });
+  $('wc-cats').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    const w = WS(), id = b.dataset.cat, on = w.cats.includes(id);
+    $('wc-error').hidden = true;
+    if (id === 'adulto' && !on && !adultArmed) { // 18+ pede um segundo toque
+      b.classList.add('confirm'); $('wc-adult-note').hidden = false;
+      adultArmed = setTimeout(disarmAdult, 5000);
+      return;
+    }
+    if (id === 'adulto') disarmAdult();
+    w.cats = on ? w.cats.filter(c => c !== id) : WORD_CATS.map(c => c.id).filter(c => c === id || w.cats.includes(c));
+    save(); renderWordsSetup();
+  });
+  $('wc-all').addEventListener('click', () => { const w = WS(); w.cats = WORD_CATS.map(c => c.id).filter(c => c !== 'adulto' || w.cats.includes('adulto')); disarmAdult(); $('wc-error').hidden = true; save(); renderWordsSetup(); });
+  $('wc-none').addEventListener('click', () => { WS().cats = []; disarmAdult(); save(); renderWordsSetup(); });
+  document.querySelectorAll('#wc-mode button').forEach(b => b.addEventListener('click', () => { WS().mode = b.dataset.wmode; save(); renderWordsSetup(); }));
+  $('wc-lines').addEventListener('change', e => {
+    const sel = e.target.closest('select');
+    if (!sel) return;
+    WS().lines[Number(sel.dataset.line)] = sel.value; save();
+  });
+  function wordsError(msg) { const el = $('wc-error'); el.textContent = msg; el.hidden = !msg; }
+  $('wc-go').addEventListener('click', () => {
+    if (!WS().cats.length) { wordsError('Marque pelo menos uma categoria.'); return; }
+    wordsError('');
+    loadWords().then(ok => {
+      if (!ok) { wordsError('Não deu para carregar as palavras. Confira a internet e tente de novo.'); return; }
+      if (!wordPool().length) { wordsError('Marque pelo menos uma categoria.'); return; }
+      newCard(false);
+      pushedSub = true; go('wordcard');
+    });
+  });
+
+  // carta
+  let wordCard = null, cardDown = false;
+  function newCard(deal) {
+    wordCard = makeCard();
+    cardDown = WS().facedown;
+    if (deal) { const c = $('wcard'); c.classList.remove('deal'); void c.offsetWidth; c.classList.add('deal'); }
+  }
+  function applyCardFace() {
+    const down = WS().facedown;
+    $('wcard').classList.toggle('is-down', cardDown);
+    $('wcard').setAttribute('aria-label', cardDown ? 'Carta virada. Toque para ver as palavras.' : 'Carta de palavras');
+    $('wcard-facedown').setAttribute('aria-pressed', String(down));
+    $('wcard-hint').textContent = !down ? '' : cardDown ? 'Toque na carta para ver as palavras.' : 'Toque na carta para virar de novo.';
+  }
+  function renderWordCard() {
+    if (!wordCard) { // aberta direto pelo endereço: sorteia uma carta
+      loadWords().then(ok => {
+        if (screen !== 'wordcard') return;
+        if (!ok || !wordPool().length) { location.replace('#palavras'); return; }
+        newCard(false); renderWordCard();
+      });
+      return;
+    }
+    const w = WS();
+    $('wcard-sub').textContent = `${wordCard.length} ${wordCard.length === 1 ? 'palavra' : 'palavras'}`;
+    $('wcard-mode').textContent = w.mode === 'line' ? 'Uma por linha' : 'Tudo misturado';
+    $('wcard-list').innerHTML = wordCard.map((c, i) => `<li><span class="wn">${i + 1}</span><b>${esc(c.word)}</b><small class="wt" style="--tc:${WCAT[c.id].color}">${WCAT[c.id].short}</small></li>`).join('');
+    applyCardFace();
+  }
+  $('wcard-new').addEventListener('click', () => { if (!WORDS || !wordPool().length) return; newCard(true); renderWordCard(); buzz(15); });
+  function flipCard() { if (!WS().facedown) return; cardDown = !cardDown; applyCardFace(); buzz(10); }
+  $('wcard').addEventListener('click', flipCard);
+  $('wcard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } });
+  $('wcard-facedown').addEventListener('click', () => { const w = WS(); w.facedown = !w.facedown; save(); cardDown = w.facedown; applyCardFace(); });
+  $('wcard-back').addEventListener('click', () => goBack('words'));
+
+  // letreiro
+  let signShown = false;
+  function signError(msg) { const el = $('sign-error'); el.textContent = msg; el.hidden = !msg; }
+  $('sign-input').addEventListener('input', () => signError(''));
+  $('sign-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('sign-input').value.trim().replace(/\s+/g, ' ');
+    if (!t) { signError('Escreva uma palavra primeiro.'); return; }
+    WS().sign = t; save();
+    $('sign-input').blur();
+    pushedSub = true; go('wordsign');
+  });
+  function fitSign() {
+    const box = $('sign-face'), el = $('sign-text');
+    const cs = getComputedStyle(box), maxW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), maxH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    let lo = 10, hi = 700;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      el.style.fontSize = mid + 'px';
+      if (el.scrollWidth <= maxW + 1 && el.scrollHeight <= maxH + 1) lo = mid; else hi = mid;
+    }
+    el.style.fontSize = lo + 'px';
+  }
+  function applySign() {
+    $('sign').classList.toggle('is-shown', signShown);
+    $('sign-hint').textContent = signShown ? 'Toque para cobrir' : 'Toque para revelar';
+  }
+  function renderSign() {
+    const t = WS().sign;
+    if (!t) { location.replace('#palavras'); return; }
+    $('sign-text').textContent = t;
+    signShown = false; applySign();
+    requestAnimationFrame(fitSign);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (screen === 'wordsign') fitSign(); });
+    keepAwake();
+  }
+  $('screen-wordsign').addEventListener('click', e => {
+    if (e.target.closest('button')) return;
+    signShown = !signShown; applySign(); buzz(12);
+  });
+  $('sign-back').addEventListener('click', () => goBack('words'));
+  window.addEventListener('resize', () => { if (screen === 'wordsign') fitSign(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'wordsign') keepAwake(); });
 
   // ---------- início ----------
   function start(data) {
