@@ -256,21 +256,21 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 @keyframes dnrays{to{transform:rotate(360deg)}}
 #screen-clock.is-flowing .dn-drift{animation:dndrift 7s ease-in-out infinite alternate}
 @keyframes dndrift{to{transform:translateX(9px)}}
-/* Nocaute: lutador de um lado e contador do outro (deitado) ou embaixo (em pé) */
+/* Nocaute: lutador de um lado e placar de LED do outro (deitado) ou embaixo (em pé) */
+.clock-led{display:none}
 #screen-clock.hg-side .clock-art{overflow:visible}
-#screen-clock.hg-side .clock-digits{color:#ffd23a;text-shadow:0 .06em 0 #b3261e,0 8px 28px rgba(0,0,0,.5)}
-#screen-clock.hg-side.is-low .clock-digits{color:#ff8a7a}
+#screen-clock.hg-side .clock-led{display:block;width:min(88vw,30rem);height:auto;max-height:24vh}
+#screen-clock.hg-side .clock-digits{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#screen-clock.hg-side.is-low .led-on{animation:ledpulse 1s ease-in-out infinite}
+@keyframes ledpulse{50%{opacity:.4}}
 @media (orientation: landscape){
   #screen-clock.hg-side .clock-art{left:2%;right:auto;top:14%;width:50%;height:74%}
-  #screen-clock.hg-side .clock-center{position:absolute;left:52%;right:2%;top:12%;bottom:6%;align-content:center}
-  #screen-clock.hg-side .clock-digits{font-size:min(19vw,44vh)}
-  #screen-clock.hg-side .clock-digits.long{font-size:min(15vw,36vh)}
+  #screen-clock.hg-side .clock-center{position:absolute;left:52%;right:3%;top:12%;bottom:8%;align-content:center}
+  #screen-clock.hg-side .clock-led{width:min(44vw,34rem);max-height:52vh}
 }
 @media (orientation: portrait){
   #screen-clock.hg-side .clock-art{top:11%;height:50%}
-  #screen-clock.hg-side .clock-center{position:absolute;left:0;right:0;top:60%;bottom:13%;align-content:center}
-  #screen-clock.hg-side .clock-digits{font-size:min(30vw,22vh)}
-  #screen-clock.hg-side .clock-digits.long{font-size:min(22vw,18vh)}
+  #screen-clock.hg-side .clock-center{position:absolute;left:0;right:0;top:61%;bottom:13%;align-content:center}
 }
 .nk-fighter,.nk-shake{transform-box:view-box;transform-origin:50px 85px}
 .nk-fighter{transition:transform .55s cubic-bezier(.55,0,.8,.2)}
@@ -296,7 +296,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
 @media (prefers-reduced-motion: reduce){
   #screen-clock .gx-tw,#screen-clock.is-flowing .nx-dash,#screen-clock.is-flowing .gx-dots,#screen-clock.is-flowing .aq-w1,#screen-clock.is-flowing .aq-w2,#screen-clock.is-flowing .aq-b,
   #screen-clock.is-flowing .mp-fall,#screen-clock.is-flowing .rt-fall,#screen-clock.is-flowing .dn-rays,#screen-clock.is-flowing .dn-drift,
-  #screen-clock .nk-st4 .nk-shake,#screen-clock .nk-st5 .nk-shake,#screen-clock .clock-art.nk-hit .nk-shake,#screen-clock .nk-star{animation:none}
+  #screen-clock .nk-st4 .nk-shake,#screen-clock .nk-st5 .nk-shake,#screen-clock .clock-art.nk-hit .nk-shake,#screen-clock .nk-star,#screen-clock.hg-side.is-low .led-on{animation:none}
   .nk-fighter{transition:none}
 }
 #screen-clock.is-ringing .clock-flash{animation:ringbg .5s steps(1,end) infinite}
@@ -848,6 +848,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     <button class="ghost-btn" id="clock-alarm" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span id="clock-alarm-label">Alarme ligado</span></button>
   </div>
   <div class="clock-center">
+    <svg class="clock-led" id="clock-led" aria-hidden="true"></svg>
     <div class="clock-digits" id="clock-digits" role="timer">0:30</div>
     <p class="clock-hint" id="clock-hint">Toque na tela para começar</p>
   </div>
@@ -1865,6 +1866,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (screen === 'bomb' && s !== 'bomb') bombReset(false);
     if (screen === 'lpboard' && s !== 'lpboard') lpLeave();
     if (s !== 'clock' && s !== 'bomb' && s !== 'roll' && s !== 'scoretable' && s !== 'lpboard') pushedSub = false;
+    if (s === 'clock' && screen !== 'clock') clockRound = 0; // cada ida ao relógio começa no round 1
     screen = s;
     body.dataset.screen = s;
     for (const [name, el] of Object.entries(PANELS)) el.hidden = name !== s;
@@ -2206,45 +2208,61 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
         if (!hgOnce(root, 'k', st)) return;
         hgAll(root, 'nk-x').forEach(el => { const [a, b] = el.dataset.st.split('-').map(Number); el.setAttribute('visibility', st >= a && st <= b ? 'visible' : 'hidden'); });
         hgEl(root, 'nk-fighter').setAttribute('class', `nk-fighter nk-st${st}`);
-        hgEl(root, 'nk-stars').setAttribute('transform', st === 6 ? 'translate(31 38)' : 'translate(50 5)');
+        hgEl(root, 'nk-stars').setAttribute('transform', st === 6 ? 'translate(31 36)' : 'translate(50 1)');
       },
+      // o lutador é o meeple do logo: cabelo cacheado, óculos e barba
       svg: k => {
         const X = (st, inner) => `<g class="nk-x" data-st="${st}">${inner}</g>`;
         const O = 'stroke="#14100a" stroke-linecap="round" stroke-linejoin="round"';
-        const eye = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.8" ry="3.2" fill="#fff" ${O} stroke-width=".8"/><circle cx="${x + .3}" cy="${y + .5}" r="1.4" fill="#14100a"/>`;
-        const spiral = (x, y) => `<path d="M${x} ${y} m-2.6 0 a2.6 2.6 0 1 1 5.2 0 a1.9 1.9 0 1 1 -3.8 0 a1.1 1.1 0 1 1 2.2 0" fill="none" ${O} stroke-width="1"/>`;
-        const xEye = (x, y) => `<path d="M${x - 2.2} ${y - 2.2} l4.4 4.4 m0 -4.4 l-4.4 4.4" fill="none" ${O} stroke-width="1.3"/>`;
+        const HAIR = '#38383d';
+        const eye = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="2.1" ry="2.4" fill="#fff" ${O} stroke-width=".6"/><circle cx="${x + .2}" cy="${y + .4}" r="1.1" fill="#14100a"/>`;
+        const spiral = (x, y) => `<path d="M${x} ${y} m-2.2 0 a2.2 2.2 0 1 1 4.4 0 a1.6 1.6 0 1 1 -3.2 0 a.9 .9 0 1 1 1.8 0" fill="none" ${O} stroke-width=".9"/>`;
+        const xEye = (x, y) => `<path d="M${x - 2} ${y - 2} l4 4 m0 -4 l-4 4" fill="none" ${O} stroke-width="1.2"/>`;
         const bump = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ff6b6b" ${O} stroke-width="1"/><ellipse cx="${x - r * .3}" cy="${y - r * .35}" rx="${r * .3}" ry="${r * .2}" fill="#fff" opacity=".75"/>`;
+        const glasses = (crack) => `<g fill="rgba(255,255,255,.1)" ${O} stroke-width="1.5"><rect x="40" y="18.2" width="8.6" height="6.4" rx="1.4"/><rect x="51.4" y="18.2" width="8.6" height="6.4" rx="1.4"/></g>
+          <path d="M48.6 20.2 Q50 19.2 51.4 20.2 M40 20 L36.2 19.2 M60 20 L63.8 19.2" fill="none" ${O} stroke-width="1.3"/>${crack ? `<path d="M42 19 L44.2 21.4 L42.8 22.4 L45.6 24.4" fill="none" stroke="#f0f6f6" stroke-width=".6"/>` : ''}`;
         const glove = (x, flip) => `<g transform="translate(${x} 49) scale(${flip} 1)"><rect x="-2" y="-5.5" width="4" height="11" rx="1.5" fill="#f0f6f6" ${O} stroke-width=".9"/>
           <circle cx="4.5" cy="0" r="7" fill="#2f63c9" ${O} stroke-width="1.1"/><ellipse cx="3" cy="-4.6" rx="3.2" ry="2" fill="#2f63c9" ${O} stroke-width=".9"/><ellipse cx="6.5" cy="-2.5" rx="2" ry="1.3" fill="#7fb0ff" opacity=".7"/></g>`;
-        const star = (i) => `<path class="nk-star" style="animation-delay:-${(i * .5).toFixed(2)}s" d="${starD(0, 0, 3)}" fill="#ffd23a" ${O} stroke-width=".5"/>`;
+        const star = i => `<path class="nk-star" style="animation-delay:-${(i * .5).toFixed(2)}s" d="${starD(0, 0, 3)}" fill="#ffd23a" ${O} stroke-width=".5"/>`;
+        // cachos: arrumados no começo; depois alguns se soltam e ficam em pé
+        const curls = [[36.5, 16, 4.2], [38.5, 11, 4.4], [43, 7.6, 4.6], [49.5, 6.2, 4.8], [56, 7.6, 4.6], [61.5, 11, 4.4], [63.5, 16, 4.2], [45.5, 11.5, 4], [53.5, 11.5, 4]];
+        const curl = ([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+        const curlLine = ([x, y, r]) => `<path d="M${x - r * .5} ${y + r * .1} a${r * .5} ${r * .5} 0 1 1 ${r * .9} ${r * .2}" fill="none" stroke="#5a5a60" stroke-width=".7"/>`;
+        const loose = [[33, 9, 2.6], [67, 9.5, 2.6], [46, 1.6, 2.4], [58, 2.6, 2.2]];
         let burst = '';
-        for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, r = i % 2 ? 5 : 10; burst += `${i ? 'L' : 'M'}${(75 + r * Math.cos(a)).toFixed(2)} ${(16 + r * Math.sin(a)).toFixed(2)} `; }
+        for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, r = i % 2 ? 5 : 10; burst += `${i ? 'L' : 'M'}${(77 + r * Math.cos(a)).toFixed(2)} ${(18 + r * Math.sin(a)).toFixed(2)} `; }
         return `<rect x="-300" y="85" width="700" height="300" fill="#262a33"/><path d="M-300 85 H400" stroke="#3a3f4b" stroke-width="1"/>
           ${[[42, '#e8433a'], [55, '#f0f6f6'], [68, '#3c83db']].map(([y, c]) => `<path d="M2 ${y} H98" stroke="${c}" stroke-width="1.3" opacity=".45"/>`).join('')}
           <rect x="0" y="34" width="3.4" height="51" rx="1" fill="#8a8f99" opacity=".7"/><rect x="96.6" y="34" width="3.4" height="51" rx="1" fill="#8a8f99" opacity=".7"/>
           <ellipse cx="50" cy="86" rx="28" ry="3" fill="rgba(0,0,0,.35)"/>
+          ${X('3-6', `<g transform="translate(81 82.6) rotate(-7) scale(.85) translate(-50 -21.4)">${glasses(true)}</g>`)}
           <g class="nk-fighter nk-st0"><g class="nk-shake">
             <path d="${MEEPLE_D}" transform="translate(10 8) scale(.8)" fill="#d11f1d" ${O} stroke-width="3"/>
             ${X('3-6', '<ellipse cx="58" cy="58" rx="4" ry="3" fill="#5b2a86" opacity=".7"/>')}
             ${X('4-6', '<ellipse cx="41" cy="67" rx="3.4" ry="2.6" fill="#5b2a86" opacity=".7"/><g transform="rotate(-8 30 50)"><rect x="26" y="46" width="7" height="7.5" rx="1" fill="#f0f6f6" ' + O + ' stroke-width=".7"/><path d="M27.5 48.5 H31.5 M27.5 51 H31.5" stroke="#b9b9b9" stroke-width=".6"/></g>')}
             ${glove(17.5, -1)}${glove(82.5, 1)}
             <circle cx="50" cy="23" r="14.5" fill="#d11f1d" ${O} stroke-width="2.4"/>
-            ${X('1-6', bump(59, 10.5, 4))}${X('4-6', bump(41.5, 10, 3.2))}
-            ${X('2-6', '<ellipse cx="55.7" cy="22.3" rx="4.6" ry="4.4" fill="#5b2a86" opacity=".9"/>')}
-            ${X('0-4', eye(44.5, 22))}${X('0-2', eye(55.5, 22))}
-            ${X('3-4', `<ellipse cx="55.5" cy="23" rx="2.8" ry="1.6" fill="#fff" ${O} stroke-width=".8"/><circle cx="55.8" cy="23.3" r="1.1" fill="#14100a"/><path d="M52.4 22.2 Q55.5 20.4 58.6 22.2" fill="none" ${O} stroke-width="1.1"/>`)}
-            ${X('5-5', spiral(44.5, 22) + spiral(55.5, 22))}${X('6-6', xEye(44.5, 22) + xEye(55.5, 22))}
-            ${X('0-1', `<path d="M40.5 17 L47.5 18.6 M59.5 17 L52.5 18.6" ${O} stroke-width="1.3"/>`)}
-            ${X('2-4', `<path d="M41 18.4 L47 16.6 M59 18.4 L53 16.6" ${O} stroke-width="1.3"/>`)}
-            ${X('0-0', `<path d="M45.5 28.5 Q50 31.8 54.5 28.5" fill="none" ${O} stroke-width="1.3"/>`)}
-            ${X('1-2', `<rect x="45.8" y="27.6" width="8.4" height="3.2" rx="1.2" fill="#fff" ${O} stroke-width="1"/><path d="M48.6 27.6 V30.8 M51.4 27.6 V30.8" stroke="#14100a" stroke-width=".6"/>`)}
-            ${X('3-4', `<path d="M45 30 Q47 27.4 50 28.7 Q53 27.4 55 30 Q50 33.2 45 30 Z" fill="#5a0f0f" ${O} stroke-width="1"/><rect x="48.4" y="28.5" width="1.7" height="1.5" fill="#fff"/>`)}
-            ${X('5-6', `<ellipse cx="50" cy="30" rx="2" ry="2.6" fill="#5a0f0f" ${O} stroke-width="1"/>`)}
-            ${X('1-3', `<path d="M65 14.5 Q67.6 18.4 65 19.6 Q62.4 18.4 65 14.5 Z" fill="#8fd3ff" ${O} stroke-width=".7"/>`)}
-            ${X('3-6', `<g transform="rotate(40 41.5 27.5)"><rect x="37.5" y="26" width="8" height="3" rx="1.2" fill="#f2d0a4" stroke="#8a5a2b" stroke-width=".6"/></g><g transform="rotate(-40 41.5 27.5)"><rect x="37.5" y="26" width="8" height="3" rx="1.2" fill="#f2d0a4" stroke="#8a5a2b" stroke-width=".6"/></g>`)}
+            <path d="M35.6 21.5 C35.6 33 42 39.8 50 39.8 C58 39.8 64.4 33 64.4 21.5 C62 27 57.5 28.4 50 28.4 C42.5 28.4 38 27 35.6 21.5 Z" fill="#222226" ${O} stroke-width="1"/>
+            <path d="M43.4 28.6 Q50 25.4 56.6 28.6 Q50 27.6 43.4 28.6 Z" fill="#222226" ${O} stroke-width=".8"/>
+            ${X('0-0', `<path d="M47.4 31.6 Q50 33 52.6 31.6" fill="none" stroke="#e8564e" stroke-width="1.3" stroke-linecap="round"/>`)}
+            ${X('1-2', `<rect x="46.4" y="30.2" width="7.2" height="2.8" rx="1.1" fill="#fff" ${O} stroke-width=".8"/><path d="M48.8 30.2 V33 M51.2 30.2 V33" stroke="#14100a" stroke-width=".5"/>`)}
+            ${X('3-4', `<path d="M46 31.8 Q48 29.6 50 30.6 Q52 29.6 54 31.8 Q50 34.6 46 31.8 Z" fill="#5a0f0f" ${O} stroke-width=".8"/><rect x="48.6" y="30.5" width="1.5" height="1.3" fill="#fff"/>`)}
+            ${X('5-6', `<ellipse cx="50" cy="31.8" rx="1.8" ry="2.2" fill="#5a0f0f" ${O} stroke-width=".8"/>`)}
+            ${X('2-6', '<ellipse cx="55.7" cy="21.4" rx="4.4" ry="4" fill="#5b2a86" opacity=".9"/>')}
+            ${X('0-4', eye(44.3, 21.4))}${X('0-2', eye(55.7, 21.4))}
+            ${X('3-4', `<ellipse cx="55.7" cy="22" rx="2.1" ry="1.2" fill="#fff" ${O} stroke-width=".6"/><circle cx="55.9" cy="22.2" r=".9" fill="#14100a"/><path d="M53.2 21.3 Q55.7 19.8 58.2 21.3" fill="none" ${O} stroke-width="1"/>`)}
+            ${X('5-5', spiral(44.3, 21.4) + spiral(55.7, 21.4))}${X('6-6', xEye(44.3, 21.4) + xEye(55.7, 21.4))}
+            ${X('0-1', `<path d="M40.4 15.8 L47.6 17.4 M59.6 15.8 L52.4 17.4" ${O} stroke-width="1.7"/>`)}
+            ${X('2-4', `<path d="M40.8 17.2 L47 15.4 M59.2 17.2 L53 15.4" ${O} stroke-width="1.7"/>`)}
+            ${X('0-1', glasses(false))}
+            ${X('2-2', `<g transform="rotate(11 50 21.4) translate(0 .8)">${glasses(true)}</g>`)}
+            <g fill="${HAIR}" ${O} stroke-width=".9">${curls.map(curl).join('')}</g>${curls.map(curlLine).join('')}
+            ${X('3-6', `<g fill="${HAIR}" ${O} stroke-width=".9">${loose.map(curl).join('')}</g><path d="M38 7 Q35 3 37 0.5 M62 7.5 Q65.5 4 63.5 1 M50 1.8 Q51.5 -1.8 49 -3.6" fill="none" stroke="${HAIR}" stroke-width="1.4" stroke-linecap="round"/>`)}
+            ${X('1-6', bump(61, 3.8, 4))}${X('2-6', bump(39, 3.6, 3.6))}${X('4-6', bump(50, -1.2, 3.2))}
+            ${X('3-6', `<g transform="rotate(35 39.8 25.4)"><rect x="36.4" y="24.1" width="6.8" height="2.6" rx="1" fill="#f2d0a4" stroke="#8a5a2b" stroke-width=".5"/></g><g transform="rotate(-35 39.8 25.4)"><rect x="36.4" y="24.1" width="6.8" height="2.6" rx="1" fill="#f2d0a4" stroke="#8a5a2b" stroke-width=".5"/></g>`)}
+            ${X('1-3', `<path d="M66 15.5 Q68.6 19.4 66 20.6 Q63.4 19.4 66 15.5 Z" fill="#8fd3ff" ${O} stroke-width=".7"/>`)}
           </g></g>
-          ${X('5-6', `<g class="nk-stars" transform="translate(50 5)">${star(0)}${star(1)}${star(2)}</g>`)}
+          ${X('5-6', `<g class="nk-stars" transform="translate(50 1)">${star(0)}${star(1)}${star(2)}</g>`)}
           <path class="nk-pow" d="${burst}Z" fill="#ffd23a" ${O} stroke-width="1"/>`;
       }
     },
@@ -2644,6 +2662,38 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     const txt = fmtTime(sec);
     if (digitsEl.textContent !== txt) digitsEl.textContent = txt;
     digitsEl.classList.toggle('long', txt.length > 4);
+    if (clockEl.classList.contains('hg-side')) renderLed(txt);
+  }
+  // placar de LED (visuais com side: true): números de 7 segmentos e o round, que conta cada largada
+  const ledEl = $('clock-led');
+  const LED_SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+  let clockRound = 0, ledKey = '';
+  function ledSegs(x0) {
+    const w = 40, h = 72, t = 8, g = .9, xl = x0 + t / 2, xr = x0 + w - t / 2, yt = t / 2, ym = h / 2, yb = h - t / 2;
+    const hz = y => { const a = xl + g, b = xr - g; return `${a},${y} ${a + t / 2},${y - t / 2} ${b - t / 2},${y - t / 2} ${b},${y} ${b - t / 2},${y + t / 2} ${a + t / 2},${y + t / 2}`; };
+    const vt = (x, y1, y2) => { const a = y1 + g, b = y2 - g; return `${x},${a} ${x + t / 2},${a + t / 2} ${x + t / 2},${b - t / 2} ${x},${b} ${x - t / 2},${b - t / 2} ${x - t / 2},${a + t / 2}`; };
+    return { a: hz(yt), g: hz(ym), d: hz(yb), f: vt(xl, yt, ym), b: vt(xr, yt, ym), e: vt(xl, ym, yb), c: vt(xr, ym, yb) };
+  }
+  function renderLed(txt) {
+    const label = 'ROUND ' + Math.max(1, clock.state === 'ready' ? clockRound + 1 : clockRound);
+    const key = txt + '|' + label;
+    if (key === ledKey) return;
+    ledKey = key;
+    const DW = 40, CW = 14, GAP = 10, PAD = 22, TOP = 40;
+    let x = PAD, on = '', off = '';
+    for (const ch of txt) {
+      if (ch === ':') { on += `<circle cx="${x + CW / 2}" cy="${TOP + 21}" r="4.4"/><circle cx="${x + CW / 2}" cy="${TOP + 51}" r="4.4"/>`; x += CW + GAP; continue; }
+      const sg = ledSegs(x), lit = LED_SEG[+ch] || '';
+      for (const k of 'abcdefg') { const pg = `<polygon points="${sg[k]}" transform="translate(0 ${TOP})"/>`; if (lit.includes(k)) on += pg; else off += pg; }
+      x += DW + GAP;
+    }
+    const W = x - GAP + PAD, H = TOP + 72 + PAD;
+    ledEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    ledEl.innerHTML = `<defs><filter id="led-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="#0a0b0d" stroke="#565d6a" stroke-width="3.5"/>
+      <rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="7" fill="none" stroke="#1d2026" stroke-width="2.5"/>
+      <text x="${W / 2}" y="29" text-anchor="middle" style="font-family:var(--font-display),sans-serif" font-size="17" letter-spacing="4" fill="#ffb020" filter="url(#led-glow)">${label}</text>
+      <g transform="translate(5 0) skewX(-7)"><g fill="#2e1210">${off}</g><g class="led-on" fill="#ff3b30" filter="url(#led-glow)">${on}</g></g>`;
   }
   // desenho atrás do relógio no visual escolhido (só é refeito quando o visual muda)
   const artEl = $('clock-art');
@@ -2657,6 +2707,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     recLoad(id); // baixa já o som gravado deste visual, se houver
     clockEl.style.setProperty('--hg-op', art.op);
     clockEl.classList.toggle('hg-side', !!art.side);
+    ledKey = '';
     clockEl.style.setProperty('--hg-flash', art.flash);
     clockEl.style.setProperty('--hg-flash-op', art.flashOp ?? .92);
   }
@@ -2699,6 +2750,7 @@ body[data-screen="draw"][data-touching="true"] .tabbar{opacity:0;pointer-events:
     if (clock.state !== 'ready') return;
     unlockAudio();
     if (settings.alarm) recDecode(settings.hgSkin); // deixa o som gravado pronto antes do fim
+    clockRound++;
     clock.state = 'running';
     clock.end = performance.now() + settings.timerSecs * 1000;
     clockEl.classList.add('is-running');
